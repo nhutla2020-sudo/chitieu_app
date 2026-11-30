@@ -1,0 +1,65 @@
+import { get, set, del, keys, clear } from "idb-keyval";
+import type { Transaction } from "./types";
+
+const TX_KEY = "transactions";
+const IMG_PREFIX = "img_";
+
+export async function getAllTransactions(): Promise<Transaction[]> {
+  const data = await get<Transaction[]>(TX_KEY);
+  return data ?? [];
+}
+
+export async function saveAllTransactions(txs: Transaction[]): Promise<void> {
+  await set(TX_KEY, txs);
+}
+
+export async function getTransactionsByDate(date: string): Promise<Transaction[]> {
+  const all = await getAllTransactions();
+  return all.filter((t) => t.date === date);
+}
+
+export async function addTransaction(tx: Transaction): Promise<void> {
+  const all = await getAllTransactions();
+  all.push(tx);
+  await saveAllTransactions(all);
+}
+
+export async function updateTransaction(tx: Transaction): Promise<void> {
+  const all = await getAllTransactions();
+  const idx = all.findIndex((t) => t.id === tx.id);
+  if (idx >= 0) {
+    all[idx] = tx;
+    await saveAllTransactions(all);
+  }
+}
+
+export async function deleteTransaction(id: string): Promise<void> {
+  const all = await getAllTransactions();
+  const tx = all.find((t) => t.id === id);
+  if (tx?.imageId) {
+    await del(IMG_PREFIX + tx.imageId);
+  }
+  await saveAllTransactions(all.filter((t) => t.id !== id));
+}
+
+export async function clearAllTransactions(): Promise<void> {
+  const all = await getAllTransactions();
+  for (const tx of all) {
+    if (tx.imageId) await del(IMG_PREFIX + tx.imageId);
+  }
+  await clear();
+}
+
+export async function saveImage(id: string, base64: string): Promise<void> {
+  await set(IMG_PREFIX + id, base64);
+}
+
+export async function getImage(id: string): Promise<string | null> {
+  const data = await get<string>(IMG_PREFIX + id);
+  return data ?? null;
+}
+
+export async function estimateUsage(): Promise<number> {
+  const allKeys = await keys();
+  return allKeys.filter((k) => String(k).startsWith(IMG_PREFIX)).length;
+}
