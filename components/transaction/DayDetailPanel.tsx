@@ -72,7 +72,7 @@ export function DayDetailPanel({
         <EmptyState
           icon={<Calendar size={20} />}
           title="Chưa có giao dịch"
-          description="Bấm nút bên dưới để thêm giao dịch đầu tiên trong ngày"
+          description="Bấm nút + để thêm giao dịch đầu tiên trong ngày"
         />
       ) : (
         <ul className="space-y-1.5">
