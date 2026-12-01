@@ -1,19 +1,23 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
+import { Camera, Plus, Wallet, Moon, Sun } from "lucide-react";import { useEffect, useMemo, useState } from "react";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { TransactionForm } from "@/components/transaction/TransactionForm";
 import { DayDetailPanel } from "@/components/transaction/DayDetailPanel";
 import { OcrUploader } from "@/components/ocr/OcrUploader";
 import { OcrReviewModal } from "@/components/ocr/OcrReviewModal";
+import { BudgetCard } from "@/components/budget/BudgetCard";
+import { BudgetForm } from "@/components/budget/BudgetForm";
+import { WalletCard } from "@/components/wallet/WalletCard";
 import { useTransactionStore } from "@/lib/store/transactions";
+import { useBudgetStore } from "@/lib/store/budget";
+import { useWalletStore } from "@/lib/store/wallets";
+import { calcWalletBalance } from "@/lib/wallets";
 import { seedDemoData } from "@/lib/seed";
 import { formatVND, toDateKey } from "@/lib/format";
-import type {
-  Transaction,
-  TransactionInput,
-} from "@/lib/types";
+import type { Transaction, TransactionInput } from "@/lib/types";
 import type { PipelineResult } from "@/lib/ocr/pipeline";
+import { Skeleton, CalendarSkeleton, CardSkeleton } from "@/components/ui/Skeleton";
+import { toast } from "sonner";
 
 export default function HomePage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -25,10 +29,35 @@ export default function HomePage() {
   const remove = useTransactionStore((s) => s.remove);
   const loading = useTransactionStore((s) => s.loading);
 
+  const wallets = useWalletStore((s) => s.wallets);
+  const loadWallets = useWalletStore((s) => s.load);
+
+  const budgets = useBudgetStore((s) => s.budgets);
+  const loadBudgets = useBudgetStore((s) => s.load);
+  const setBudget = useBudgetStore((s) => s.set);
+
   const [currentMonth, setCurrentMonth] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") setDark(true);
+  }, []);
+
+  function toggleDarkFromHome() {
+    const next = !dark;
+    setDark(next);
+    if (next) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  }
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -36,13 +65,17 @@ export default function HomePage() {
   const [ocrResult, setOcrResult] = useState<PipelineResult | null>(null);
   const [ocrImage, setOcrImage] = useState<string | null>(null);
   const [ocrReviewOpen, setOcrReviewOpen] = useState(false);
+  const [budgetFormOpen, setBudgetFormOpen] = useState(false);
+  const [showWallets, setShowWallets] = useState(false);
 
   useEffect(() => {
     (async () => {
       await seedDemoData();
       await load();
+      await loadWallets();
+      await loadBudgets();
     })();
-  }, [load]);
+  }, [load, loadWallets, loadBudgets]);
 
   const monthTotals = useMemo(() => {
     const ym = `${currentMonth.getFullYear()}-${String(
@@ -57,6 +90,22 @@ export default function HomePage() {
     }
     return { income, expense, balance: income - expense };
   }, [transactions, currentMonth]);
+
+  const totalAssets = useMemo(
+    () =>
+      wallets.reduce(
+        (sum, w) => sum + calcWalletBalance(w, transactions),
+        0
+      ),
+    [wallets, transactions]
+  );
+
+  const currentMonthBudget = useMemo(() => {
+    const ym = `${currentMonth.getFullYear()}-${String(
+      currentMonth.getMonth() + 1
+    ).padStart(2, "0")}`;
+    return budgets.find((b) => b.monthYear === ym);
+  }, [budgets, currentMonth]);
 
   const dayTxs = useMemo(
     () => transactions.filter((t) => t.date === selectedDate),
@@ -76,10 +125,7 @@ export default function HomePage() {
     }
   }
 
-  async function handleOcrSave(
-    input: TransactionInput,
-    imageBase64: string
-  ) {
+  async function handleOcrSave(input: TransactionInput, imageBase64: string) {
     await add(input, imageBase64 || undefined);
   }
 
@@ -99,104 +145,175 @@ export default function HomePage() {
     setOcrReviewOpen(true);
   }
 
-  if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-[hsl(var(--muted-foreground))]">Đang tải…</p>
-      </main>
-    );
-  }
+if (loading) {
+  return (
+    <main className="min-h-screen bg-[hsl(var(--background))]">
+      <div className="gradient-primary px-4 pb-16 pt-6">
+        <div className="mx-auto max-w-2xl">
+          <Skeleton className="mb-2 h-3 w-20 bg-white/30" />
+          <Skeleton className="mb-4 h-8 w-40 bg-white/30" />
+          <div className="flex gap-3">
+            <Skeleton className="h-14 flex-1 bg-white/20" />
+            <Skeleton className="h-14 flex-1 bg-white/20" />
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto -mt-10 max-w-2xl space-y-3 px-3">
+        <CardSkeleton />
+        <CalendarSkeleton />
+      </div>
+    </main>
+  );
+}
 
   return (
-    <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-4 flex flex-col gap-1">
-          <h1 className="text-2xl font-bold text-[hsl(var(--primary))]">
-            Chi Tiêu
-          </h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            Quản lý chi tiêu bằng lịch
-          </p>
-        </div>
-
-        <div className="mb-4 grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">Thu</p>
-            <p className="text-sm font-semibold text-green-600 sm:text-base">
-              +{formatVND(monthTotals.income)}
-            </p>
-          </div>
-          <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">Chi</p>
-            <p className="text-sm font-semibold text-red-600 sm:text-base">
-              -{formatVND(monthTotals.expense)}
-            </p>
-          </div>
-          <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">Số dư</p>
-            <p
-              className={[
-                "text-sm font-semibold sm:text-base",
-                monthTotals.balance >= 0 ? "text-green-600" : "text-red-600",
-              ].join(" ")}
+    <main className="min-h-screen bg-[hsl(var(--background))]">
+      {/* Header gradient */}
+      <div className="gradient-primary px-4 pb-16 pt-6 text-white">
+        <div className="mx-auto max-w-2xl">
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs opacity-80">Tổng tài sản</p>
+            <button
+              type="button"
+              onClick={toggleDarkFromHome}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30"
+              aria-label="Đổi theme"
             >
-              {formatVND(monthTotals.balance)}
-            </p>
+              {dark ? <Moon size={14} /> : <Sun size={14} />}
+            </button>
           </div>
-        </div>
+          <p className="mb-4 text-3xl font-bold tracking-tight">
+            {formatVND(totalAssets)}
+          </p>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-          <MonthGrid
-            currentMonth={currentMonth}
-            transactions={transactions}
-            selectedDate={selectedDate}
-            onSelectDate={selectDate}
-            onPrevMonth={() =>
-              setCurrentMonth(
-                new Date(
-                  currentMonth.getFullYear(),
-                  currentMonth.getMonth() - 1,
-                  1
-                )
-              )
-            }
-            onNextMonth={() =>
-              setCurrentMonth(
-                new Date(
-                  currentMonth.getFullYear(),
-                  currentMonth.getMonth() + 1,
-                  1
-                )
-              )
-            }
-            onToday={() => {
-              const d = new Date();
-              setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-              selectDate(toDateKey(d));
-            }}
-          />
-
-          <aside className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
-            <DayDetailPanel
-              date={selectedDate}
-              transactions={dayTxs}
-              onAdd={openAdd}
-              onEdit={openEdit}
-              onDelete={remove}
-            />
-          </aside>
+          <div className="flex gap-3 text-xs">
+            <div className="flex-1 rounded-xl bg-white/15 p-2.5 backdrop-blur-sm">
+              <p className="opacity-80">Thu tháng này</p>
+              <p className="text-sm font-semibold">
+                +{formatVND(monthTotals.income)}
+              </p>
+            </div>
+            <div className="flex-1 rounded-xl bg-white/15 p-2.5 backdrop-blur-sm">
+              <p className="opacity-80">Chi tháng này</p>
+              <p className="text-sm font-semibold">
+                -{formatVND(monthTotals.expense)}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* FAB OCR */}
-      <button
-        type="button"
-        onClick={() => setOcrOpen(true)}
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-2xl text-white shadow-lg hover:opacity-90"
-        aria-label="Quét ảnh chụp màn hình"
-      >
-        📷
-      </button>
+      {/* Content kéo lên đè header */}
+      <div className="mx-auto -mt-10 max-w-2xl space-y-3 px-3 pb-4">
+        {/* Ví */}
+        <div className="card p-3">
+          <button
+            type="button"
+            onClick={() => setShowWallets((v) => !v)}
+            className="flex w-full items-center justify-between"
+          >
+            <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+              Ví ({wallets.length})
+            </p>
+            <span className="text-xs text-[hsl(var(--primary))]">
+              {showWallets ? "Ẩn" : "Xem"}
+            </span>
+          </button>
+          {showWallets && (
+            <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+              {wallets.map((w) => (
+                <WalletCard
+                  key={w.id}
+                  wallet={w}
+                  transactions={transactions}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Ngân sách */}
+        {currentMonthBudget ? (
+          <BudgetCard
+            limitAmount={currentMonthBudget.limitAmount}
+            transactions={transactions}
+            currentMonth={currentMonth}
+            onEdit={() => setBudgetFormOpen(true)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setBudgetFormOpen(true)}
+            className="w-full rounded-xl border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-sm text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
+          >
+            <span className="flex items-center justify-center gap-1">
+              <Wallet size={14} /> Đặt ngân sách cho tháng này
+            </span>
+          </button>
+        )}
+
+        {/* Lịch */}
+        <MonthGrid
+          currentMonth={currentMonth}
+          transactions={transactions}
+          selectedDate={selectedDate}
+          onSelectDate={selectDate}
+          onPrevMonth={() =>
+            setCurrentMonth(
+              new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() - 1,
+                1
+              )
+            )
+          }
+          onNextMonth={() =>
+            setCurrentMonth(
+              new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() + 1,
+                1
+              )
+            )
+          }
+          onToday={() => {
+            const d = new Date();
+            setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+            selectDate(toDateKey(d));
+          }}
+        />
+
+        {/* Chi tiết ngày */}
+        <div className="card p-4">
+          <DayDetailPanel
+            date={selectedDate}
+            transactions={dayTxs}
+            onAdd={openAdd}
+            onEdit={openEdit}
+            onDelete={remove}
+          />
+        </div>
+      </div>
+
+      {/* FAB group */}
+      <div className="fixed bottom-20 right-4 z-30 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setOcrOpen(true)}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90"
+          aria-label="Quét ảnh"
+        >
+          <Camera size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="gradient-primary flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
+          aria-label="Thêm giao dịch"
+        >
+          <Plus size={26} strokeWidth={2.5} />
+        </button>
+      </div>
 
       <TransactionForm
         open={formOpen}
@@ -218,6 +335,19 @@ export default function HomePage() {
         imageBase64={ocrImage}
         onClose={() => setOcrReviewOpen(false)}
         onSave={handleOcrSave}
+      />
+
+      <BudgetForm
+        open={budgetFormOpen}
+        currentMonth={currentMonth}
+        currentLimit={currentMonthBudget?.limitAmount ?? 0}
+        onClose={() => setBudgetFormOpen(false)}
+        onSave={async (limit) => {
+          const ym = `${currentMonth.getFullYear()}-${String(
+            currentMonth.getMonth() + 1
+          ).padStart(2, "0")}`;
+          await setBudget(ym, limit);
+        }}
       />
     </main>
   );

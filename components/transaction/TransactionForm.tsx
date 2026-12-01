@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
+import { useWalletStore } from "@/lib/store/wallets";
 import type {
   Transaction,
   TransactionInput,
@@ -30,10 +32,6 @@ const METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "ewallet", label: "Ví điện tử" },
 ];
 
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function nowTime(): string {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(
@@ -48,6 +46,9 @@ export function TransactionForm({
   initial,
   defaultDate,
 }: TransactionFormProps) {
+  const wallets = useWalletStore((s) => s.wallets);
+  const loadWallets = useWalletStore((s) => s.load);
+
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("an_uong");
@@ -56,12 +57,13 @@ export function TransactionForm({
   const [note, setNote] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [bank, setBank] = useState("");
+  const [walletId, setWalletId] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Reset form khi mở
   useEffect(() => {
     if (!open) return;
+    loadWallets();
     if (initial) {
       setType(initial.type);
       setAmount(String(initial.amount));
@@ -71,6 +73,7 @@ export function TransactionForm({
       setNote(initial.note ?? "");
       setMethod(initial.method);
       setBank(initial.bank ?? "");
+      setWalletId(initial.walletId ?? "");
     } else {
       setType("expense");
       setAmount("");
@@ -80,9 +83,10 @@ export function TransactionForm({
       setNote("");
       setMethod("cash");
       setBank("");
+      setWalletId("");
     }
     setError("");
-  }, [open, initial, defaultDate]);
+  }, [open, initial, defaultDate, loadWallets]);
 
   if (!open) return null;
 
@@ -111,6 +115,7 @@ export function TransactionForm({
         note: note.trim() || undefined,
         method,
         bank: method === "bank" ? bank.trim() || undefined : undefined,
+        walletId: walletId || undefined,
         source: initial?.source ?? "manual",
         confidence: initial?.confidence,
       };
@@ -124,7 +129,6 @@ export function TransactionForm({
     }
   }
 
-  // Format số tiền khi gõ
   function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value.replace(/[^\d]/g, "");
     if (!raw) {
@@ -134,32 +138,37 @@ export function TransactionForm({
     setAmount(new Intl.NumberFormat("vi-VN").format(parseInt(raw, 10)));
   }
 
+  const inputClass =
+    "w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
+
+  const labelClass =
+    "mb-1 block text-xs font-medium text-[hsl(var(--muted-foreground))]";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[hsl(var(--card))] p-4 shadow-xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
             {initial ? "Sửa giao dịch" : "Thêm giao dịch"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md px-2 py-1 text-sm hover:bg-[hsl(var(--muted))]"
+            className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
           >
-            ✕
+            <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
-          {/* Loại */}
           <div>
-            <label className="mb-1 block text-xs font-medium">Loại</label>
+            <label className={labelClass}>Loại</label>
             <div className="grid grid-cols-3 gap-1">
               {TYPES.map((t) => (
                 <button
@@ -170,7 +179,7 @@ export function TransactionForm({
                     "rounded-md border px-2 py-1.5 text-xs font-medium transition",
                     type === t.value
                       ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-white"
-                      : "border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]",
+                      : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
                   ].join(" ")}
                 >
                   {t.label}
@@ -179,27 +188,25 @@ export function TransactionForm({
             </div>
           </div>
 
-          {/* Số tiền */}
           <div>
-            <label className="mb-1 block text-xs font-medium">Số tiền</label>
+            <label className={labelClass}>Số tiền</label>
             <input
               type="text"
               inputMode="numeric"
               value={amount}
               onChange={handleAmountChange}
               placeholder="0"
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-base font-semibold focus:border-[hsl(var(--primary))] focus:outline-none"
+              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-base font-semibold text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none"
               required
             />
           </div>
 
-          {/* Danh mục */}
           <div>
-            <label className="mb-1 block text-xs font-medium">Danh mục</label>
+            <label className={labelClass}>Danh mục</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm"
+              className={inputClass}
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -209,36 +216,34 @@ export function TransactionForm({
             </select>
           </div>
 
-          {/* Ngày + giờ */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-xs font-medium">Ngày</label>
+              <label className={labelClass}>Ngày</label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-2 text-sm"
+                className={inputClass}
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Giờ</label>
+              <label className={labelClass}>Giờ</label>
               <input
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-2 text-sm"
+                className={inputClass}
               />
             </div>
           </div>
 
-          {/* Phương thức */}
           <div>
-            <label className="mb-1 block text-xs font-medium">Phương thức</label>
+            <label className={labelClass}>Phương thức</label>
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm"
+              className={inputClass}
             >
               {METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -248,34 +253,48 @@ export function TransactionForm({
             </select>
           </div>
 
-          {/* Ngân hàng (chỉ khi bank) */}
           {method === "bank" && (
             <div>
-              <label className="mb-1 block text-xs font-medium">Ngân hàng</label>
+              <label className={labelClass}>Ngân hàng</label>
               <input
                 type="text"
                 value={bank}
                 onChange={(e) => setBank(e.target.value)}
                 placeholder="VCB, TCB, MB..."
-                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm"
+                className={inputClass}
               />
             </div>
           )}
 
-          {/* Ghi chú */}
           <div>
-            <label className="mb-1 block text-xs font-medium">Ghi chú</label>
+            <label className={labelClass}>Ví / Tài khoản</label>
+            <select
+              value={walletId}
+              onChange={(e) => setWalletId(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">-- Không chọn --</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass}>Ghi chú</label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Ví dụ: Ăn trưa với khách"
               rows={2}
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm"
+              className={inputClass}
             />
           </div>
 
           {error && (
-            <p className="rounded-md bg-red-50 p-2 text-xs text-red-700">
+            <p className="rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
               {error}
             </p>
           )}
@@ -284,7 +303,7 @@ export function TransactionForm({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm font-medium hover:bg-[hsl(var(--muted))]"
+              className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
               Hủy
             </button>

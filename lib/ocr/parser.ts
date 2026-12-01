@@ -34,27 +34,45 @@ function nowTime(): string {
  * Hỗ trợ: 500,000 / 500.000 / 500000 / +2,500,000 / -1.200.000
  */
 function extractAmount(text: string): number | null {
-  // Ưu tiên số có dấu +/- trước
+  // Ưu tiên số có dấu +/- (tin nhắn NH)
   const signed = text.match(/[+\-]\s?(\d{1,3}(?:[.,]\d{3})+|\d+)\s?(?:VND|VNĐ|đ|d)/i);
   if (signed) {
     const raw = signed[1].replace(/[.,]/g, "");
     const n = parseInt(raw, 10);
     if (!isNaN(n) && n > 0) return n;
   }
-  // Fallback: số đứng sau "số tiền:", "GD:", "TK:"
-  const labeled = text.match(/(?:so tien|số tiền|gd|giao dịch|tk)[:\s]+([+\-]?\s?\d{1,3}(?:[.,]\d{3})+)/i);
+
+  // Hóa đơn: "Tổng cộng: 125.000", "Total: 125,000", "Thành tiền: 125000"
+  const labeled = text.match(
+    /(?:tổng\s*(?:tiền|cộng)?|total|thành tiền|thanh toán)[:\s]*([\d.,]{3,15})/i
+  );
   if (labeled) {
-    const raw = labeled[1].replace(/[+\-\s.,]/g, "");
+    const raw = labeled[1].replace(/[.,]/g, "");
     const n = parseInt(raw, 10);
     if (!isNaN(n) && n > 0) return n;
   }
+
+  // Fallback: số tiền có dấu chấm/phẩy ngăn cách (VD 500.000)
+  const anyAmount = text.match(/(\d{1,3}(?:[.,]\d{3})+)\s*(?:vnd|vnđ|đ|d)?/i);
+  if (anyAmount) {
+    const raw = anyAmount[1].replace(/[.,]/g, "");
+    const n = parseInt(raw, 10);
+    if (!isNaN(n) && n > 0) return n;
+  }
+
+  // Fallback cuối: số đứng sau "GD:", "TK:"
+  const labeled2 = text.match(/(?:so tien|số tiền|gd|giao dịch|tk)[:\s]+([+\-]?\s?\d{1,3}(?:[.,]\d{3})+)/i);
+  if (labeled2) {
+    const raw = labeled2[1].replace(/[+\-\s.,]/g, "");
+    const n = parseInt(raw, 10);
+    if (!isNaN(n) && n > 0) return n;
+  }
+
   return null;
 }
 
-/** Xác định loại giao dịch (thu/chi/chuyển) */
 function extractType(text: string): "expense" | "income" | "transfer" {
   const n = normalize(text);
-  // Ưu tiên tín hiệu thu nhập
   if (
     /(ghi co|nhan tien|nhan chuyen|credit|cong tien|\+\s?\d)/i.test(n) ||
     /\+/.test(text)
@@ -67,7 +85,8 @@ function extractType(text: string): "expense" | "income" | "transfer" {
   ) {
     return "expense";
   }
-  return "transfer";
+  // Hóa đơn mặc định là chi tiêu
+  return "expense";
 }
 
 /** Trích xuất ngày dạng YYYY-MM-DD */
@@ -98,12 +117,21 @@ function extractTime(text: string): string | null {
  * Tìm sau các marker: "ND:", "Nội dung:", "ND giao dịch:", "Noi dung:"
  */
 function extractNote(text: string): string {
-  const m = text.match(/(?:ND|Nội dung|Noi dung|ND giao dich|ND giao dịch)\s*[:\-]\s*(.+?)(?:\.|$)/i);
+  // Tin nhắn NH
+  const m = text.match(
+    /(?:ND|Nội dung|Noi dung|ND giao dich|ND giao dịch)\s*[:\-]\s*(.+?)(?:\.|$)/i
+  );
   if (m) return m[1].trim().slice(0, 100);
 
-  // Fallback: lấy phần sau "thanh toan" / "chuyen khoan"
-  const m2 = text.match(/(?:thanh toan|chuyen khoan|chuyen tien)\s+(.+?)(?:\.|$)/i);
-  if (m2) return m2[1].trim().slice(0, 100);
+  // Hóa đơn: lấy dòng đầu tiên (thường là tên cửa hàng)
+  const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.length > 2);
+  if (lines.length > 0) {
+    // Bỏ dòng chỉ có số, ký tự đặc biệt
+    const firstLine = lines.find(
+      (l) => /[a-zA-ZÀ-ỹ]/.test(l) && l.length < 80
+    );
+    if (firstLine) return firstLine.slice(0, 100);
+  }
 
   return "";
 }

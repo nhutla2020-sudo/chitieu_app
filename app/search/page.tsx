@@ -1,11 +1,13 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTransactionStore } from "@/lib/store/transactions";
 import { formatVND, formatDateVN } from "@/lib/format";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
 import type { TransactionType } from "@/lib/types";
-
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Search } from "lucide-react";
 export default function SearchPage() {
   const transactions = useTransactionStore((s) => s.transactions);
   const load = useTransactionStore((s) => s.load);
@@ -88,7 +90,13 @@ export default function SearchPage() {
         <p className="mb-2 text-xs text-[hsl(var(--muted-foreground))]">
           {results.length} kết quả
         </p>
-
+        {results.length === 0 ? (
+  <EmptyState
+    icon={<Search size={20} />}
+    title="Không tìm thấy giao dịch"
+    description="Thử đổi từ khóa hoặc bộ lọc"
+  />
+) : (
         <ul className="space-y-1.5">
           {results.map((t) => (
             <li
@@ -101,8 +109,8 @@ export default function SearchPage() {
                 </p>
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   {formatDateVN(t.date)} · {t.time} · {t.category}
-                  {t.source === "ocr" && " · 📷"}
-                </p>
+                  {t.source === "ocr" && " · "}
+                  {t.source === "ocr" && <Camera size={10} className="inline" />}                </p>
               </div>
               <span
                 className={[
@@ -120,6 +128,7 @@ export default function SearchPage() {
             </li>
           ))}
         </ul>
+)}
       </div>
     </main>
   );

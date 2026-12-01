@@ -1,110 +1,106 @@
-// =====================================================================
-// BỘ LỌC THÔNG MINH: chỉ cho qua văn bản giống tin nhắn biến động số dư
-// của ngân hàng. Phải đạt CẢ 3 điều kiện A, B, C:
-//   A. Nhận diện được ngân hàng (detectBank).
-//   B. Có mẫu số tiền: dấu +/- kèm số và đơn vị VND, hoặc
-//      "số tiền / giao dịch / GD" kèm số.
-//   C. Có ít nhất một từ khóa ngữ cảnh giao dịch (số dư, ghi có, ...).
-// Thiếu bất kỳ điều kiện nào → từ chối (ảnh chat, Shopee, meme, web...).
-// =====================================================================
+// Bộ lọc thông minh: phân biệt tin nhắn ngân hàng, hóa đơn, và ảnh linh tinh
+// 3 loại:
+//   - "bank": tin nhắn biến động số dư ngân hàng
+//   - "receipt": hóa đơn, biên lai, bill
+//   - null: không phải giao dịch
 
-import { detectBank, foldVietnamese } from "./banks";
+import { detectBank } from "./banks";
+import { normalize } from "./categoryMapper";
 
-/**
- * Chuẩn hóa văn bản để so khớp: bỏ dấu tiếng Việt, chữ thường, gộp mọi
- * khoảng trắng/xuống dòng thành 1 dấu cách (OCR hay ngắt dòng giữa chừng,
- * vd "số\ndư" vẫn khớp "so du").
- */
-export function normalize(text: string): string {
-  return foldVietnamese(text).replace(/\s+/g, " ").trim();
-}
+export type TransactionKind = "bank" | "receipt" | null;
 
-// ---------- Điều kiện B: mẫu số tiền ----------
-// Hai regex gốc đã được viết lại cho văn bản ĐÃ BỎ DẤU (nên "vnđ|đ" → "vnd|d",
-// "số tiền" → "so tien"). Cách này vẫn khớp cả khi OCR làm rơi dấu.
-const AMOUNT_PATTERNS: readonly RegExp[] = [
-  // Vd: "+1,500,000 VND", "-250.000đ"
-  /[+\-]\s?[\d.,]{3,15}\s?(vnd|d)/,
-  // Vd: "Số tiền: 500.000", "GD 200,000"
-  /(so tien|giao dich|gd)[:\s]+[\d.,]{3,15}/,
+const TRANSACTION_KEYWORDS = [
+  "biến động số dư", "giao dịch", "gd:", "tk:", "tài khoản",
+  "số dư", "ghi có", "ghi nợ", "chuyển khoản", "thanh toán",
+  "nhận tiền", "trừ tiền", "cộng tiền", "credit", "debit",
 ];
 
-// ---------- Điều kiện C: từ khóa ngữ cảnh ----------
-const CONTEXT_KEYWORDS: readonly string[] = [
-  "biến động số dư",
-  "giao dịch",
-  "gd:",
-  "tk:",
-  "tài khoản",
-  "số dư",
-  "ghi có",
-  "ghi nợ",
-  "chuyển khoản",
-  "thanh toán",
-  "nhận tiền",
-  "trừ tiền",
-  "cộng tiền",
-  "credit",
-  "debit",
-].map(foldVietnamese);
+const RECEIPT_KEYWORDS = [
+  "hóa đơn", "hoá đơn", "bill", "receipt", "invoice",
+  "tổng tiền", "tổng cộng", "thanh toán", "total",
+  "cảm ơn quý khách", "cảm ơn bạn", "thank you",
+  "mã đơn", "mã hóa đơn", "order", "invoice no",
+  "ngày", "giờ", "thu ngân", "cashier", "quầy",
+  "siêu thị", "cửa hàng", "nhà hàng", "quán",
+  "vinmart", "winmart", "coopmart", "bigc", "go!",
+  "highlands", "starbucks", "phúc long", "trung nguyên",
+  "kfc", "lotteria", "mcdonald", "jollibee", "pizza",
+  "grab", "shopee", "lazada", "tiki",
+];
 
-/** Trả về đoạn văn bản khớp mẫu số tiền đầu tiên, hoặc null nếu không có */
-function findAmountMatch(normalized: string): string | null {
-  for (const pattern of AMOUNT_PATTERNS) {
-    const m = pattern.exec(normalized);
-    if (m) return m[0];
+/**
+ * Phân loại text: tin nhắn NH, hóa đơn, hay linh tinh
+ */
+export function classifyTransaction(text: string): TransactionKind {
+  if (!text || text.trim().length < 10) return null;
+  const n = normalize(text);
+
+  // Ưu tiên 1: tin nhắn ngân hàng
+  const hasBank = detectBank(text) !== null;
+  const hasAmount = /[+\-]\s?[\d.,]{3,15}\s?(vnd|vnđ|đ|d)/i.test(text) ||
+    /(số tiền|giao dịch|gd|tổng|total)[:\s]+[\d.,]{3,15}/i.test(text);
+  const hasTxKeyword = TRANSACTION_KEYWORDS.some((k) => n.includes(normalize(k)));
+
+  if (hasBank && hasAmount && hasTxKeyword) {
+    return "bank";
   }
+
+  // Ưu tiên 2: hóa đơn
+  // Phải có số tiền + ít nhất 2 từ khóa hóa đơn
+  const receiptKeywordCount = RECEIPT_KEYWORDS.filter((k) =>
+    n.includes(normalize(k))
+  ).length;
+  if (hasAmount && receiptKeywordCount >= 2) {
+    return "receipt";
+  }
+
   return null;
 }
 
-/** Các từ khóa ngữ cảnh có mặt trong văn bản */
-function findContextKeywords(normalized: string): string[] {
-  return CONTEXT_KEYWORDS.filter((k) => normalized.includes(k));
-}
-
-// ---------- API ----------
-
-/** true chỉ khi văn bản đạt CẢ 3 điều kiện A, B, C */
+/**
+ * Giữ tương thích với code cũ — trả về true nếu là bất kỳ giao dịch nào
+ */
 export function isBankTransaction(text: string): boolean {
-  if (detectBank(text) === null) return false; // A
-  const normalized = normalize(text);
-  if (findAmountMatch(normalized) === null) return false; // B
-  return findContextKeywords(normalized).length > 0; // C
+  return classifyTransaction(text) !== null;
 }
 
-export type FilterStep = "A" | "B" | "C";
-
-export interface FilterExplanation {
+/**
+ * Debug: giải thích tại sao pass/fail
+ */
+export function explainFilter(text: string): {
   pass: boolean;
-  /** Mỗi điều kiện một dòng giải thích (tiếng Việt) để debug */
+  kind: TransactionKind;
   reasons: string[];
-  /** Điều kiện đầu tiên bị trượt theo thứ tự A → B → C; null nếu đạt hết */
-  failedAt: FilterStep | null;
-}
+  failedAt: string | null;
+} {
+  const kind = classifyTransaction(text);
+  const n = normalize(text);
+  const reasons: string[] = [];
 
-/** Giống isBankTransaction nhưng kiểm tra đủ 3 điều kiện và nói rõ lý do */
-export function explainFilter(text: string): FilterExplanation {
-  const normalized = normalize(text);
-  const bank = detectBank(text);
-  const amount = findAmountMatch(normalized);
-  const context = findContextKeywords(normalized);
+  if (kind === "bank") {
+    reasons.push("✓ Có tên NH + số tiền + từ khóa giao dịch");
+    return { pass: true, kind, reasons, failedAt: null };
+  }
+  if (kind === "receipt") {
+    reasons.push("✓ Có số tiền + từ khóa hóa đơn");
+    return { pass: true, kind, reasons, failedAt: null };
+  }
 
-  const reasons: string[] = [
-    bank !== null
-      ? `A đạt: nhận diện được ngân hàng ${bank}`
-      : "A trượt: không thấy tên/mã ngân hàng nào (VCB, TCB, MB, ACB...)",
-    amount !== null
-      ? `B đạt: có mẫu số tiền "${amount}"`
-      : "B trượt: không có mẫu số tiền (+/- kèm VND, hoặc 'số tiền/giao dịch/GD' kèm số)",
-    context.length > 0
-      ? `C đạt: có từ khóa ngữ cảnh: ${context.join(", ")}`
-      : "C trượt: không có từ khóa ngữ cảnh giao dịch (số dư, ghi có, chuyển khoản...)",
-  ];
+  if (!text || text.trim().length < 10) {
+    reasons.push("✗ Text quá ngắn");
+    return { pass: false, kind: null, reasons, failedAt: "length" };
+  }
 
-  let failedAt: FilterStep | null = null;
-  if (bank === null) failedAt = "A";
-  else if (amount === null) failedAt = "B";
-  else if (context.length === 0) failedAt = "C";
+  const hasBank = detectBank(text) !== null;
+  if (!hasBank) reasons.push("✗ Không có tên ngân hàng");
 
-  return { pass: failedAt === null, reasons, failedAt };
+  const hasAmount = /[\d.,]{3,15}/.test(text);
+  if (!hasAmount) reasons.push("✗ Không có số tiền");
+
+  const receiptCount = RECEIPT_KEYWORDS.filter((k) =>
+    n.includes(normalize(k))
+  ).length;
+  if (receiptCount < 2) reasons.push(`✗ Chỉ có ${receiptCount} từ khóa hóa đơn (cần ≥2)`);
+
+  return { pass: false, kind: null, reasons, failedAt: "unknown" };
 }

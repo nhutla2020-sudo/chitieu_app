@@ -125,6 +125,7 @@ export interface Transaction {
   imageId?: string; // key để lấy ảnh từ IndexedDB
   confidence?: number; // 0-1, chỉ có khi source = "ocr"/"shortcut"
   createdAt: string; // ISO string
+  walletId?: string;
 }
 
 /** Giao dịch như được lưu trong key 'tx' (không kèm ảnh) */
@@ -155,6 +156,15 @@ export function isDateKey(value: string): value is DateKey {
 export function isTimeKey(value: string): value is TimeKey {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
+export interface Wallet {
+  id: string;
+  name: string;
+  type: "cash" | "ewallet" | "bank" | "credit";
+  icon: string;
+  color: string;
+  initialBalance: number;
+  createdAt: string;
+}
 export interface TransactionInput {
   type: TransactionType;
   amount: number;
@@ -166,4 +176,5 @@ export interface TransactionInput {
   bank?: string;
   source?: TransactionSource;
   confidence?: number;
+  walletId?: string;
 }

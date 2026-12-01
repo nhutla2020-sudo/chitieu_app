@@ -42,37 +42,46 @@
   }
 
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
+  --background: 222 47% 8%;
+  --foreground: 210 40% 98%;
+  --card: 222 40% 12%;
+  --card-foreground: 210 40% 98%;
+  --border: 217 33% 20%;
+  --muted: 217 33% 16%;
+  --muted-foreground: 215 20% 60%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
+  --expense: 0 84% 65%;
+  --income: 142 71% 50%;
+  --radius: 0.5rem;
+}
 
-    --card: 222 47% 10%;
-    --card-foreground: 210 40% 98%;
+/* Gradient tối cho header */
+.dark .gradient-primary {
+  background: linear-gradient(135deg, #1e3a8a 0%, #5b21b6 100%);
+}
 
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
+/* Card tối có viền sáng nhẹ */
+.dark .card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
+.dark .card-hover:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
+/* Overlay ảnh ngày tối hơn */
+.dark .day-cell-image::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+}
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 142 71% 40%;
-    --success-foreground: 0 0% 100%;
-
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 60%;
-  }
+/* Bottom nav tối */
+.dark nav {
+  border-top-color: hsl(var(--border));
+  background: hsl(var(--card) / 0.95);
+}
 
   * {
     @apply border-border;
@@ -86,4 +95,220 @@
     /* Chừa vùng an toàn cho iPhone khi chạy standalone */
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+/* ========== CAPMONEY STYLE ========== */
+
+/* Gradient cho header */
+.gradient-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+}
+
+.gradient-income {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+}
+
+.gradient-expense {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+/* Card style */
+.card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.card-hover {
+  transition: all 0.2s ease;
+}
+
+.card-hover:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+/* Day cell ảnh nền */
+.day-cell-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-size: cover;
+  background-position: center;
+  aspect-ratio: 1;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.day-cell-image:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.day-cell-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+  pointer-events: none;
+}
+
+/* Badge +N */
+/* Badge +N kiểu Locket — góc phải trên */
+.badge-count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Number trên ảnh */
+/* Số ngày — góc trái trên */
+/* Số ngày — góc trái trên, luôn trắng trên ảnh */
+.day-cell-number {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.7);
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Số tiền — dưới cùng, luôn trắng trên ảnh */
+.day-cell-amount {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  right: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.7);
+  z-index: 3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Streak fire */
+@keyframes firePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.fire-pulse {
+  animation: firePulse 2s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* Scrollbar ẩn cho mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+/* ========== FIX DARK MODE TOÀN CỤC ========== */
+
+/* Mọi text mặc định kế thừa foreground (trắng ở dark, đen ở light) */
+body {
+  color: hsl(var(--foreground));
+}
+
+/* Label, heading, paragraph không có class màu → tự lấy foreground */
+label,
+h1, h2, h3, h4, h5, h6,
+p,
+span:not([class*="text-"]),
+div:not([class*="text-"]),
+button:not([class*="text-"]):not([class*="bg-"]),
+li:not([class*="text-"]),
+td, th {
+  color: hsl(var(--foreground));
+}
+
+/* Nhưng KHÔNG đè các class màu cụ thể */
+.text-white { color: #fff !important; }
+.text-black { color: #000 !important; }
+.text-red-500, .text-red-600, .text-red-700 { color: #ef4444 !important; }
+.text-green-500, .text-green-600, .text-green-700 { color: #22c55e !important; }
+.text-yellow-500, .text-yellow-600 { color: #eab308 !important; }
+.text-blue-500, .text-blue-600, .text-blue-700 { color: #3b82f6 !important; }
+
+/* Input/select/textarea luôn đúng màu */
+input,
+select,
+textarea {
+  color: hsl(var(--foreground)) !important;
+  background-color: hsl(var(--background));
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 1;
+}
+
+/* Option trong select (dropdown) */
+option {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+/* Label mặc định xám nhạt */
+label {
+  color: hsl(var(--muted-foreground));
+}
+
+/* Nút có bg primary → chữ trắng */
+button[class*="bg-[hsl(var(--primary))]"] {
+  color: white !important;
+}
+
+/* Autofill không bị trắng */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: hsl(var(--foreground));
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset;
+  transition: background-color 5000s ease-in-out 0s;
 }

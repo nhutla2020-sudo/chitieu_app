@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
 import "./globals.css";
-
+import { PwaRegister } from "@/components/PwaRegister";
+import { Toaster } from "@/components/ui/Toaster";
 const inter = Inter({ subsets: ["latin", "vietnamese"] });
 
 export const metadata: Metadata = {
@@ -31,9 +32,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" suppressHydrationWarning>
-      <body className={inter.className}>
-        <div className="pb-16">{children}</div>
+      
+      <body className={inter.className + " antialiased"}>
+        <div className="min-h-screen pb-20">{children}</div>
         <BottomNav />
+        <PwaRegister />
+        <Toaster />
       </body>
     </html>
   );

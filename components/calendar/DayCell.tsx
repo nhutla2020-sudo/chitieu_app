@@ -1,6 +1,8 @@
 "use client";
-
+import { Camera } from "lucide-react";
+import { useEffect, useState } from "react";
 import { formatCompact } from "@/lib/format";
+import { getImage } from "@/lib/db";
 import type { Transaction } from "@/lib/types";
 
 interface DayCellProps {
@@ -22,6 +24,29 @@ export function DayCell({
   transactions,
   onClick,
 }: DayCellProps) {
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  // Lấy giao dịch mới nhất có ảnh
+  const latestWithImage = [...transactions]
+    .sort((a, b) => b.time.localeCompare(a.time))
+    .find((t) => t.imageId);
+
+  // Load ảnh từ IndexedDB
+  useEffect(() => {
+    let mounted = true;
+    if (latestWithImage?.imageId) {
+      getImage(latestWithImage.imageId).then((base64) => {
+        if (mounted) setImageUrl(base64);
+      });
+    } else {
+      setImageUrl(null);
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [latestWithImage?.imageId]);
+
+  // Tính tổng thu/chi
   let income = 0;
   let expense = 0;
   let hasOcr = false;
@@ -31,29 +56,27 @@ export function DayCell({
     if (t.source === "ocr" || t.source === "shortcut") hasOcr = true;
   }
 
-  const visible = transactions.slice(0, 2);
-  const remaining = transactions.length - visible.length;
+  const hasTx = transactions.length > 0;
+  const count = transactions.length;
+  const mainAmount = expense > 0 ? -expense : income;
 
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-date={dateKey}
-      className={[
-        "relative flex flex-col items-stretch rounded-lg border p-1.5 text-left transition",
-        "min-h-[88px] sm:min-h-[110px]",
-        isCurrentMonth
-          ? "bg-[hsl(var(--card))] hover:border-[hsl(var(--primary))]"
-          : "opacity-40 bg-[hsl(var(--muted))]",
-        isSelected
-          ? "border-[hsl(var(--primary))] ring-2 ring-[hsl(var(--primary))]/30"
-          : "border-[hsl(var(--border))]",
-      ].join(" ")}
-    >
-      <div className="flex items-center justify-between">
+  // Ô trống
+  if (!hasTx) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={[
+          "relative flex aspect-square flex-col items-center justify-center rounded-xl border text-xs transition",
+          isCurrentMonth
+            ? "border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:border-[hsl(var(--primary))]"
+            : "border-transparent bg-[hsl(var(--muted))] opacity-40",
+          isSelected ? "ring-2 ring-[hsl(var(--primary))] ring-offset-1" : "",
+        ].join(" ")}
+      >
         <span
           className={[
-            "flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold",
+            "flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold",
             isToday
               ? "bg-[hsl(var(--primary))] text-white"
               : "text-[hsl(var(--foreground))]",
@@ -61,42 +84,62 @@ export function DayCell({
         >
           {dayNumber}
         </span>
-        {hasOcr && <span className="text-[10px]">📷</span>}
-      </div>
+      </button>
+    );
+  }
 
-      <div className="mt-1 flex-1 space-y-0.5 overflow-hidden">
-        {visible.map((t) => (
-          <div
-            key={t.id}
-            className={[
-              "truncate rounded px-1 text-[10px] leading-tight",
-              t.type === "income"
-                ? "bg-green-100 text-green-700"
-                : t.type === "expense"
-                ? "bg-red-100 text-red-700"
-                : "bg-blue-100 text-blue-700",
-            ].join(" ")}
-          >
-            {t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}
-            {formatCompact(t.amount)}
-          </div>
-        ))}
-        {remaining > 0 && (
-          <div className="text-[10px] text-[hsl(var(--muted-foreground))]">
-            +{remaining}
-          </div>
-        )}
-      </div>
+  // Ô có giao dịch
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={[
+        "day-cell-image relative",
+        !isCurrentMonth && "opacity-40",
+        isSelected && "ring-2 ring-[hsl(var(--primary))] ring-offset-1",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      style={
+        imageUrl
+          ? { backgroundImage: `url(${imageUrl})` }
+          : {
+              background:
+                expense > 0
+                  ? "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)"
+                  : "linear-gradient(135deg, #22c55e 0%, #16a34a 100%)",
+            }
+      }
+    >
+      {/* Số ngày */}
+      <span className="day-cell-number">{dayNumber}</span>
 
-      {(income > 0 || expense > 0) && (
-        <div className="mt-1 flex items-center justify-between text-[10px] font-medium">
-          {income > 0 && (
-            <span className="text-green-600">+{formatCompact(income)}</span>
-          )}
-          {expense > 0 && (
-            <span className="ml-auto text-red-600">-{formatCompact(expense)}</span>
-          )}
-        </div>
+      {/* Badge +N */}
+      {count > 1 && (
+        <span className="badge-count">
+          {count - 1 > 9 ? "9+" : `+${count - 1}`}
+        </span>
+      )}
+
+      {/* Số tiền */}
+      <span className="day-cell-amount">
+        {mainAmount < 0 ? "-" : "+"}
+        {formatCompact(Math.abs(mainAmount))}
+      </span>
+
+      {/* Icon OCR nhỏ */}
+      {hasOcr && (
+        <span
+          style={{
+            position: "absolute",
+            bottom: "0.25rem",
+            right: "0.375rem",
+            zIndex: 2,
+            color: "white",
+          }}
+        >
+          <Camera size={10} />
+        </span>
       )}
     </button>
   );

@@ -1,9 +1,10 @@
 "use client";
-
+import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ParseResult } from "@/lib/ocr/parser";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
 import type { TransactionInput, TransactionType, PaymentMethod } from "@/lib/types";
+import { toast } from "sonner";
 
 interface OcrReviewModalProps {
   open: boolean;
@@ -50,7 +51,7 @@ export function OcrReviewModal({
   async function handleSave() {
     const num = parseInt(amount.replace(/[.,\s]/g, ""), 10);
     if (isNaN(num) || num <= 0) {
-      alert("Số tiền không hợp lệ");
+      toast.error("Số tiền không hợp lệ");
       return;
     }
     setSaving(true);
@@ -73,14 +74,14 @@ export function OcrReviewModal({
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Có lỗi khi lưu");
+      toast.error("Có lỗi khi lưu");
     } finally {
       setSaving(false);
     }
   }
 
   function fieldIcon(name: string) {
-    if (missing.has(name)) return <span className="text-yellow-500">⚠</span>;
+    if (missing.has(name)) return <AlertTriangle size={12} className="text-yellow-500" />;
     return <span className="text-green-500">✓</span>;
   }
 
@@ -113,7 +114,7 @@ export function OcrReviewModal({
             onClick={onClose}
             className="rounded-md px-2 py-1 text-sm hover:bg-[hsl(var(--muted))]"
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
 

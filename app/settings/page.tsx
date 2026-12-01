@@ -1,10 +1,11 @@
 "use client";
-
+import { Trash2 } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTransactionStore } from "@/lib/store/transactions";
 import * as db from "@/lib/db";
 import type { Transaction } from "@/lib/types";
-
+import { toast } from "sonner";
 export default function SettingsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
   const load = useTransactionStore((s) => s.load);
@@ -54,9 +55,9 @@ export default function SettingsPage() {
       if (!Array.isArray(parsed)) throw new Error("Sai format");
       await db.saveAllTransactions(parsed);
       await load();
-      alert(`Đã nhập ${parsed.length} giao dịch`);
+      toast.success(`Đã nhập ${parsed.length} giao dịch`);
     } catch (err) {
-      alert("File không hợp lệ");
+      toast.error("File không hợp lệ")
       console.error(err);
     }
     e.target.value = "";
@@ -91,7 +92,7 @@ export default function SettingsPage() {
     if (!confirm("Xóa TOÀN BỘ giao dịch? Không hoàn tác được.")) return;
     if (!confirm("Chắc chắn chưa? Bấm OK để xóa.")) return;
     await clearAll();
-    alert("Đã xóa toàn bộ dữ liệu");
+    toast.success("Đã xóa toàn bộ dữ liệu");
   }
 
   return (
@@ -104,22 +105,41 @@ export default function SettingsPage() {
         <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
           <h2 className="mb-3 text-sm font-semibold">Giao diện</h2>
           <label className="flex items-center justify-between">
-            <span className="text-sm">Dark mode</span>
+            <div className="flex items-center gap-2">
+              {dark ? (
+                <Moon size={18} className="text-[hsl(var(--primary))]" />
+              ) : (
+                <Sun size={18} className="text-yellow-500" />
+              )}
+              <span className="text-sm font-medium">
+                {dark ? "Chế độ tối" : "Chế độ sáng"}
+              </span>
+            </div>
             <button
               onClick={toggleDark}
+              type="button"
+              role="switch"
+              aria-checked={dark}
               className={[
-                "relative h-6 w-11 rounded-full transition",
-                dark ? "bg-[hsl(var(--primary))]" : "bg-[hsl(var(--muted))]",
+                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                dark
+                  ? "bg-[hsl(var(--primary))]"
+                  : "bg-[hsl(var(--muted-foreground))]/40",
               ].join(" ")}
             >
               <span
                 className={[
-                  "absolute top-0.5 h-5 w-5 rounded-full bg-white transition",
-                  dark ? "left-5" : "left-0.5",
+                  "inline-block h-5 w-5 transform rounded-full transition-transform",
+                  "bg-white shadow-md ring-1 ring-black/10",
+                  "dark:ring-white/20",
+                  dark ? "translate-x-[22px]" : "translate-x-[2px]",
                 ].join(" ")}
               />
             </button>
           </label>
+          <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
+            Dark mode tự động lưu, áp dụng cho toàn bộ app
+          </p>
         </section>
 
         <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
@@ -153,9 +173,12 @@ export default function SettingsPage() {
             </button>
             <button
               onClick={handleClearAll}
-              className="w-full rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+              type="button"
+              className="w-full rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium !text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:!text-red-300 dark:hover:bg-red-950/60"
             >
-              🗑 Xóa toàn bộ dữ liệu
+              <span className="flex items-center justify-center gap-1">
+                <Trash2 size={14} /> Xóa toàn bộ dữ liệu
+              </span>
             </button>
           </div>
         </section>

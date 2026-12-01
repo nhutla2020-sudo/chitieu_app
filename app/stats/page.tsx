@@ -1,9 +1,42 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
+import {
+  ChevronLeft,
+  ChevronRight,
+  TrendingUp,
+  TrendingDown,
+  PieChart as PieIcon,
+} from "lucide-react";
 import { useTransactionStore } from "@/lib/store/transactions";
 import { formatVND } from "@/lib/format";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
+import { EmptyState } from "@/components/ui/EmptyState";
+
+const COLORS = [
+  "#2563eb",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#06b6d4",
+  "#84cc16",
+  "#f97316",
+];
 
 export default function StatsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -38,23 +71,50 @@ export default function StatsPage() {
     return { income: inc, expense: exp };
   }, [monthly]);
 
-  // Tổng chi theo danh mục
-  const byCategory = useMemo(() => {
+  // Pie data: chi theo danh mục
+  const pieData = useMemo(() => {
     const map: Record<string, number> = {};
     for (const t of monthly) {
       if (t.type !== "expense") continue;
       map[t.category] = (map[t.category] ?? 0) + t.amount;
     }
     return Object.entries(map)
-      .map(([id, total]) => {
+      .map(([id, value]) => {
         const cat = CATEGORIES.find((c) => c.id === id);
-        return { id, name: cat?.name ?? id, total };
+        return { name: cat?.name ?? id, value };
       })
-      .sort((a, b) => b.total - a.total);
+      .sort((a, b) => b.value - a.value);
   }, [monthly]);
 
-  const maxExpense = byCategory[0]?.total ?? 1;
+  // Bar data: thu/chi theo ngày trong tháng
+  const barData = useMemo(() => {
+    const daysInMonth = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth() + 1,
+      0
+    ).getDate();
+
+    const byDay: Record<number, { income: number; expense: number }> = {};
+    for (let d = 1; d <= daysInMonth; d++) {
+      byDay[d] = { income: 0, expense: 0 };
+    }
+
+    for (const t of monthly) {
+      const day = parseInt(t.date.slice(8, 10), 10);
+      if (!byDay[day]) continue;
+      if (t.type === "income") byDay[day].income += t.amount;
+      else if (t.type === "expense") byDay[day].expense += t.amount;
+    }
+
+    return Object.entries(byDay).map(([day, v]) => ({
+      day: `N${day}`,
+      Thu: v.income,
+      Chi: v.expense,
+    }));
+  }, [monthly, currentMonth]);
+
   const monthLabel = `Tháng ${currentMonth.getMonth() + 1}/${currentMonth.getFullYear()}`;
+  const balance = income - expense;
 
   if (loading) {
     return (
@@ -65,14 +125,14 @@ export default function StatsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 sm:px-6">
-      <div className="mx-auto max-w-2xl">
-        <h1 className="mb-4 text-2xl font-bold text-[hsl(var(--primary))]">
+    <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4">
+      <div className="mx-auto max-w-2xl space-y-3">
+        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
           Thống kê
         </h1>
 
         {/* Header tháng */}
-        <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2">
           <button
             onClick={() =>
               setCurrentMonth(
@@ -83,11 +143,14 @@ export default function StatsPage() {
                 )
               )
             }
-            className="rounded-md px-2 py-1 text-sm hover:bg-[hsl(var(--muted))]"
+            type="button"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
           >
-            ◀
+            <ChevronLeft size={18} />
           </button>
-          <h2 className="text-base font-semibold">{monthLabel}</h2>
+          <h2 className="text-base font-semibold text-[hsl(var(--foreground))]">
+            {monthLabel}
+          </h2>
           <button
             onClick={() =>
               setCurrentMonth(
@@ -98,55 +161,180 @@ export default function StatsPage() {
                 )
               )
             }
-            className="rounded-md px-2 py-1 text-sm hover:bg-[hsl(var(--muted))]"
+            type="button"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
           >
-            ▶
+            <ChevronRight size={18} />
           </button>
         </div>
 
-        {/* Tổng thu/chi */}
-        <div className="mb-4 grid grid-cols-2 gap-2">
-          <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">
-              Tổng thu
+        {/* 3 ô tổng */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+            <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+              Thu
             </p>
-            <p className="text-base font-bold text-green-600">
+            <p className="text-sm font-bold !text-green-600">
               +{formatVND(income)}
             </p>
           </div>
-          <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">
-              Tổng chi
+          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+            <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+              Chi
             </p>
-            <p className="text-base font-bold text-red-600">
+            <p className="text-sm font-bold !text-red-600">
               -{formatVND(expense)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+            <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+              Dư
+            </p>
+            <p
+              className={[
+                "text-sm font-bold",
+                balance >= 0 ? "!text-green-600" : "!text-red-600",
+              ].join(" ")}
+            >
+              {balance >= 0 ? "+" : ""}
+              {formatVND(balance)}
             </p>
           </div>
         </div>
 
-        {/* Chi theo danh mục */}
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
-          <h3 className="mb-3 text-sm font-semibold">Chi theo danh mục</h3>
-          {byCategory.length === 0 ? (
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              Chưa có chi tiêu nào trong tháng này.
-            </p>
+        {/* Pie chart: chi theo danh mục */}
+        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+          <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
+            <PieIcon size={16} /> Chi theo danh mục
+          </h3>
+          {pieData.length === 0 ? (
+            <EmptyState
+              icon={<PieIcon size={20} />}
+              title="Chưa có chi tiêu"
+              description="Thêm giao dịch để xem biểu đồ"
+            />
           ) : (
-            <div className="space-y-3">
-              {byCategory.map((c) => (
-                <div key={c.id}>
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium">{c.name}</span>
-                    <span className="text-red-600">{formatVND(c.total)}</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[hsl(var(--muted))]">
-                    <div
-                      className="h-full rounded-full bg-red-500"
-                      style={{ width: `${(c.total / maxExpense) * 100}%` }}
+            <>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      innerRadius={45}
+                      paddingAngle={2}
+                    >
+                      {pieData.map((_, i) => (
+                        <Cell
+                          key={i}
+                          fill={COLORS[i % COLORS.length]}
+                          stroke="hsl(var(--card))"
+                          strokeWidth={2}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(v: number) => formatVND(v)}
+                      contentStyle={{
+                        background: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: 8,
+                        color: "hsl(var(--foreground))",
+                        fontSize: 12,
+                      }}
                     />
-                  </div>
-                </div>
-              ))}
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 space-y-1">
+                {pieData.map((d, i) => {
+                  const pct = (d.value / expense) * 100;
+                  return (
+                    <div
+                      key={d.name}
+                      className="flex items-center justify-between text-xs"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: COLORS[i % COLORS.length] }}
+                        />
+                        <span className="text-[hsl(var(--foreground))]">
+                          {d.name}
+                        </span>
+                      </div>
+                      <span className="text-[hsl(var(--muted-foreground))]">
+                        {formatVND(d.value)} · {pct.toFixed(0)}%
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Bar chart: thu/chi theo ngày */}
+        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+          <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
+            <TrendingUp size={16} /> Thu / Chi theo ngày
+          </h3>
+          {monthly.length === 0 ? (
+            <EmptyState
+              icon={<TrendingDown size={20} />}
+              title="Chưa có dữ liệu"
+              description="Thêm giao dịch để xem biểu đồ"
+            />
+          ) : (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={barData} barGap={2}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="hsl(var(--border))"
+                  />
+                  <XAxis
+                    dataKey="day"
+                    tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                    tickLine={false}
+                    axisLine={false}
+                    interval={2}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v) =>
+                      v >= 1000000
+                        ? `${v / 1000000}tr`
+                        : v >= 1000
+                        ? `${v / 1000}k`
+                        : v
+                    }
+                  />
+                  <Tooltip
+                    formatter={(v: number) => formatVND(v)}
+                    contentStyle={{
+                      background: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: 8,
+                      color: "hsl(var(--foreground))",
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend
+                    wrapperStyle={{ fontSize: 11 }}
+                    iconType="circle"
+                    iconSize={8}
+                  />
+                  <Bar dataKey="Thu" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Chi" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           )}
         </div>

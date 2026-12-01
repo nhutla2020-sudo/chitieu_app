@@ -1,8 +1,10 @@
 "use client";
-
+import { Camera, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 import { formatVND, formatDateVN } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Calendar } from "lucide-react";
 
 interface DayDetailPanelProps {
   date: string;
@@ -43,20 +45,22 @@ export function DayDetailPanel({
       </div>
 
       <div className="grid grid-cols-3 gap-1 text-xs">
-        <div className="rounded-md bg-green-50 p-2 text-green-700">
+        <div className="rounded-md bg-green-50 p-2 !text-green-700 dark:bg-green-950/40 dark:!text-green-300">
           <p className="font-medium">Thu</p>
           <p className="font-semibold">+{formatVND(totals.income)}</p>
         </div>
-        <div className="rounded-md bg-red-50 p-2 text-red-700">
+        <div className="rounded-md bg-red-50 p-2 !text-red-700 dark:bg-red-950/40 dark:!text-red-300">
           <p className="font-medium">Chi</p>
           <p className="font-semibold">-{formatVND(totals.expense)}</p>
         </div>
-        <div className="rounded-md bg-[hsl(var(--muted))] p-2">
+        <div className="rounded-md bg-[hsl(var(--muted))] p-2 text-[hsl(var(--foreground))]">
           <p className="font-medium">Dư</p>
           <p
             className={[
               "font-semibold",
-              totals.balance >= 0 ? "text-green-700" : "text-red-700",
+              totals.balance >= 0
+                ? "!text-green-700 dark:!text-green-300"
+                : "!text-red-700 dark:!text-red-300",
             ].join(" ")}
           >
             {formatVND(totals.balance)}
@@ -65,9 +69,11 @@ export function DayDetailPanel({
       </div>
 
       {sorted.length === 0 ? (
-        <div className="rounded-md border border-dashed border-[hsl(var(--border))] p-4 text-center text-sm text-[hsl(var(--muted-foreground))]">
-          Chưa có giao dịch nào trong ngày này.
-        </div>
+        <EmptyState
+          icon={<Calendar size={20} />}
+          title="Chưa có giao dịch"
+          description="Bấm nút bên dưới để thêm giao dịch đầu tiên trong ngày"
+        />
       ) : (
         <ul className="space-y-1.5">
           {sorted.map((t) => (
@@ -85,7 +91,12 @@ export function DayDetailPanel({
                 </p>
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   {t.time} · {t.category}
-                  {t.source === "ocr" && " · 📷 OCR"}
+                  {t.source === "ocr" && (
+                    <span className="inline-flex items-center gap-0.5">
+                      {" · "}
+                      <Camera size={10} /> OCR
+                    </span>
+                  )}
                   {t.bank && ` · ${t.bank}`}
                 </p>
               </button>
@@ -110,7 +121,7 @@ export function DayDetailPanel({
                 className="shrink-0 rounded p-1 text-xs text-red-500 opacity-0 transition hover:bg-red-50 group-hover:opacity-100"
                 aria-label="Xóa"
               >
-                🗑
+                <Trash2 size={14} />
               </button>
             </li>
           ))}

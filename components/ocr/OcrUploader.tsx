@@ -1,5 +1,5 @@
 "use client";
-
+import { Camera, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   runOcrFromImage,
@@ -101,13 +101,15 @@ export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">📷 Từ ảnh chụp màn hình</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Camera size={20} /> Từ ảnh chụp màn hình
+          </h2>          
           <button
             type="button"
             onClick={onClose}
             className="rounded-md px-2 py-1 text-sm hover:bg-[hsl(var(--muted))]"
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
 
