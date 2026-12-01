@@ -175,6 +175,7 @@ if (loading) {
 }
 
   return (
+    <>
     <PullToRefresh onRefresh={load}>
     <main className="min-h-screen bg-[hsl(var(--background))]">
       {/* Header gradient */}
@@ -312,26 +313,7 @@ if (loading) {
         </div>
       </div>
 
-      {/* FAB group */}
-      <div className="fixed bottom-24 right-4 z-30 flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => setOcrOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))]"
-          aria-label="Quét ảnh"
-        >
-          <Camera size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={openAdd}
-          className="gradient-primary flex h-13 w-13 items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
-          aria-label="Thêm giao dịch"
-          style={{ width: "3.25rem", height: "3.25rem" }}
-        >
-          <Plus size={22} strokeWidth={2.5} />
-        </button>
-      </div>
+      
 
       <TransactionForm
         open={formOpen}
@@ -369,5 +351,27 @@ if (loading) {
       />
     </main>
     </PullToRefresh>
+    {/* FAB group */}
+      <div className="fixed bottom-24 right-4 z-40 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setOcrOpen(true)}
+          className="flex h-13 w-13 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))]"
+          style={{ width: "3.25rem", height: "3.25rem" }}
+          aria-label="Quét ảnh"
+        >
+          <Camera size={22} />
+        </button>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="gradient-primary flex items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
+          style={{ width: "3.25rem", height: "3.25rem" }}
+          aria-label="Thêm giao dịch"
+        >
+          <Plus size={24} strokeWidth={2.5} />
+        </button>
+      </div>
+      </>
   );
 }
