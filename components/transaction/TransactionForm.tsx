@@ -241,20 +241,6 @@ export function TransactionForm({
             </div>
           </div>
 
-          <div>
-            <label className={labelClass}>Phương thức</label>
-            <select
-              value={method}
-              onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-              className={inputClass}
-            >
-              {METHODS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
 
           {method === "bank" && (
             <div>
