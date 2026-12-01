@@ -18,6 +18,7 @@ import type { Transaction, TransactionInput } from "@/lib/types";
 import type { PipelineResult } from "@/lib/ocr/pipeline";
 import { Skeleton, CalendarSkeleton, CardSkeleton } from "@/components/ui/Skeleton";
 import { toast } from "sonner";
+import { PullToRefresh } from "@/components/ui/PullToRefresh";
 
 export default function HomePage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -147,30 +148,46 @@ export default function HomePage() {
 
 if (loading) {
   return (
-    <main className="min-h-screen bg-[hsl(var(--background))]">
-      <div className="gradient-primary px-4 pb-16 pt-6">
-        <div className="mx-auto max-w-2xl">
-          <Skeleton className="mb-2 h-3 w-20 bg-white/30" />
-          <Skeleton className="mb-4 h-8 w-40 bg-white/30" />
-          <div className="flex gap-3">
-            <Skeleton className="h-14 flex-1 bg-white/20" />
-            <Skeleton className="h-14 flex-1 bg-white/20" />
+    <PullToRefresh
+  onRefresh={async () => {
+    await Promise.all([load(), loadWallets(), loadBudgets()]);
+    toast.success("Đã làm mới");
+  }}
+>
+      <main className="min-h-screen bg-[hsl(var(--background))]">
+        <div className="gradient-primary px-4 pb-16 pt-6">
+          <div className="mx-auto max-w-2xl">
+            <Skeleton className="mb-2 h-3 w-20 bg-white/30" />
+            <Skeleton className="mb-4 h-8 w-40 bg-white/30" />
+            <div className="flex gap-3">
+              <Skeleton className="h-14 flex-1 bg-white/20" />
+              <Skeleton className="h-14 flex-1 bg-white/20" />
+            </div>
           </div>
         </div>
-      </div>
-      <div className="mx-auto -mt-10 max-w-2xl space-y-3 px-3">
-        <CardSkeleton />
-        <CalendarSkeleton />
-      </div>
-    </main>
+        <div className="mx-auto -mt-10 max-w-2xl space-y-3 px-3">
+          <CardSkeleton />
+          <CalendarSkeleton />
+        </div>
+      </main>
+    </PullToRefresh>
   );
 }
 
   return (
+    <PullToRefresh onRefresh={load}>
     <main className="min-h-screen bg-[hsl(var(--background))]">
       {/* Header gradient */}
       <div className="gradient-primary px-4 pb-16 pt-6 text-white">
         <div className="mx-auto max-w-2xl">
+          <div className="mb-3 flex items-center gap-2">
+            <img
+              src="/icons/web-app-manifest-192x192.png"
+              alt="Logo"
+              className="h-8 w-8 rounded-lg"
+            />
+            <h1 className="text-lg font-bold">Sổ Chi Tiêu</h1>
+          </div>
           <div className="mb-1 flex items-center justify-between">
             <p className="text-xs opacity-80">Tổng tài sản</p>
             <button
@@ -350,5 +367,6 @@ if (loading) {
         }}
       />
     </main>
+    </PullToRefresh>
   );
 }

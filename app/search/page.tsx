@@ -1,4 +1,5 @@
 "use client";
+import { PullToRefresh } from "@/components/ui/PullToRefresh";
 
 import { Camera } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -46,6 +47,7 @@ export default function SearchPage() {
   }
 
   return (
+    <PullToRefresh onRefresh={load}>
     <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 sm:px-6">
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-4 text-2xl font-bold text-[hsl(var(--primary))]">
@@ -131,5 +133,6 @@ export default function SearchPage() {
 )}
       </div>
     </main>
+    </PullToRefresh>
   );
 }

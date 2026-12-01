@@ -7,13 +7,22 @@ import { Toaster } from "@/components/ui/Toaster";
 const inter = Inter({ subsets: ["latin", "vietnamese"] });
 
 export const metadata: Metadata = {
-  title: "Chi Tiêu - Lịch & OCR",
+  title: "Sổ Chi Tiêu",
   description: "Quản lý chi tiêu bằng lịch, tự động ghi từ ảnh chụp màn hình",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Chi Tiêu",
+    title: "Sổ Chi Tiêu",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/web-app-manifest-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/web-app-manifest-192x192.png", sizes: "192x192", type: "image/png" },
+    ],
   },
 };
 

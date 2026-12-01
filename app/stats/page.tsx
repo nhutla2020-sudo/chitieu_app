@@ -1,4 +1,5 @@
 "use client";
+import { PullToRefresh } from "@/components/ui/PullToRefresh";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -125,6 +126,7 @@ export default function StatsPage() {
   }
 
   return (
+    <PullToRefresh onRefresh={load}>
     <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4">
       <div className="mx-auto max-w-2xl space-y-3">
         <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
@@ -340,5 +342,6 @@ export default function StatsPage() {
         </div>
       </div>
     </main>
+    </PullToRefresh>
   );
 }

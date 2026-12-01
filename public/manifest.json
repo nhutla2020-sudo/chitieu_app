@@ -1,8 +1,7 @@
 {
-  "name": "Chi Tiêu - Lịch & OCR",
+  "name": "Sổ Chi Tiêu",
   "short_name": "Chi Tiêu",
-  "description": "Quản lý chi tiêu trên lịch tháng, OCR biến động số dư ngân hàng.",
-  "lang": "vi",
+  "description": "Quản lý chi tiêu bằng lịch, tự động ghi từ ảnh chụp màn hình ngân hàng",  "lang": "vi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
