@@ -141,6 +141,9 @@ export function TransactionForm({
   const inputClass =
     "w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
 
+  const dateTimeInputClass =
+    "w-full min-w-0 box-border rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-2 text-sm text-[hsl(var(--foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
+
   const labelClass =
     "mb-1 block text-xs font-medium text-[hsl(var(--muted-foreground))]";
 
@@ -217,23 +220,23 @@ export function TransactionForm({
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Ngày</label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className={inputClass}
+                className={dateTimeInputClass}
                 required
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Giờ</label>
               <input
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className={inputClass}
+                className={dateTimeInputClass}
               />
             </div>
           </div>

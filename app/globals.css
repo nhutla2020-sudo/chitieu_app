@@ -312,3 +312,33 @@ button[class*="bg-[hsl(var(--primary))]"] {
   -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset;
   transition: background-color 5000s ease-in-out 0s;
 }
+/* Fix input date/time: không tràn, không to hơn input khác */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  height: auto !important;
+  min-height: 2.5rem;
+}
+
+/* Ẩn icon lịch/đồng hồ mặc định trên một số trình duyệt */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+  margin-left: 0.25rem;
+}
+
+/* Đảm bảo thẻ cha không bị tràn */
+.grid > div {
+  min-width: 0;
+}
