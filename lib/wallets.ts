@@ -22,7 +22,7 @@ export const DEFAULT_WALLETS: Omit<Wallet, "id" | "createdAt">[] = [
     initialBalance: 0,
   },
   {
-    name: "Techcombank",
+    name: "Vietcombank",
     type: "bank",
     icon: "🏦",
     color: "#ef4444",
