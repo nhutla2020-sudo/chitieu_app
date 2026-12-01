@@ -128,13 +128,7 @@ export function DayDetailPanel({
         </ul>
       )}
 
-      <button
-        type="button"
-        onClick={onAdd}
-        className="w-full rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90"
-      >
-        + Thêm giao dịch
-      </button>
+      
     </div>
   );
 }

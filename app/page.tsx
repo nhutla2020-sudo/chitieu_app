@@ -221,7 +221,7 @@ if (loading) {
       </div>
 
       {/* Content kéo lên đè header */}
-      <div className="mx-auto -mt-10 max-w-2xl space-y-3 px-3 pb-4">
+      <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3">
         {/* Ví */}
         <div className="card p-3">
           <button
@@ -313,22 +313,23 @@ if (loading) {
       </div>
 
       {/* FAB group */}
-      <div className="fixed bottom-20 right-4 z-30 flex flex-col gap-2">
+      <div className="fixed bottom-24 right-4 z-30 flex flex-col gap-2">
         <button
           type="button"
           onClick={() => setOcrOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))]"
           aria-label="Quét ảnh"
         >
-          <Camera size={20} />
+          <Camera size={18} />
         </button>
         <button
           type="button"
           onClick={openAdd}
-          className="gradient-primary flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
+          className="gradient-primary flex h-13 w-13 items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
           aria-label="Thêm giao dịch"
+          style={{ width: "3.25rem", height: "3.25rem" }}
         >
-          <Plus size={26} strokeWidth={2.5} />
+          <Plus size={22} strokeWidth={2.5} />
         </button>
       </div>
 
