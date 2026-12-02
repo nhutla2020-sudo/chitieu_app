@@ -1,6 +1,7 @@
 "use client";
 import { Camera, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Portal } from "@/components/ui/Portal";
 import {
   runOcrFromImage,
   processOcrText,
@@ -92,6 +93,7 @@ export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
   if (!open) return null;
 
   return (
+    <Portal>
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
       onClick={onClose}
@@ -177,6 +179,7 @@ export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
         )}
       </div>
     </div>
+    </Portal>
   );
 }
 

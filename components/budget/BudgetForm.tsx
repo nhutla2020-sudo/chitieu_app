@@ -1,6 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Portal } from "@/components/ui/Portal";
 
 interface Props {
   open: boolean;
@@ -53,6 +54,7 @@ export function BudgetForm({
   const monthLabel = `tháng ${currentMonth.getMonth() + 1}/${currentMonth.getFullYear()}`;
 
   return (
+    <Portal>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
@@ -117,5 +119,6 @@ export function BudgetForm({
         </form>
       </div>
     </div>
+    </Portal>
   );
 }

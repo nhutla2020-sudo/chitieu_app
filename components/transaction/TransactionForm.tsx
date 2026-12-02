@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
 import { useWalletStore } from "@/lib/store/wallets";
+import { Portal } from "@/components/ui/Portal";
 import type {
   Transaction,
   TransactionInput,
@@ -49,6 +50,8 @@ export function TransactionForm({
   const wallets = useWalletStore((s) => s.wallets);
   const loadWallets = useWalletStore((s) => s.load);
 
+  const modalRef = useRef<HTMLDivElement>(null);
+
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("an_uong");
@@ -61,6 +64,14 @@ export function TransactionForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // Scroll modal lên đầu mỗi khi mở
+  useEffect(() => {
+    if (open && modalRef.current) {
+      modalRef.current.scrollTop = 0;
+    }
+  }, [open]);
+
+  // Reset form khi mở/sửa
   useEffect(() => {
     if (!open) return;
     loadWallets();
@@ -148,13 +159,16 @@ export function TransactionForm({
     "mb-1 block text-xs font-medium text-[hsl(var(--muted-foreground))]";
 
   return (
+    <Portal>
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl sm:rounded-2xl"
+        ref={modalRef}
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl"
         onClick={(e) => e.stopPropagation()}
+        style={{ scrollbarWidth: "thin" }}
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
@@ -241,7 +255,6 @@ export function TransactionForm({
             </div>
           </div>
 
-
           {method === "bank" && (
             <div>
               <label className={labelClass}>Ngân hàng</label>
@@ -307,5 +320,6 @@ export function TransactionForm({
         </form>
       </div>
     </div>
+    </Portal>
   );
 }

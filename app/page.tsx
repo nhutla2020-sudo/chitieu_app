@@ -355,7 +355,10 @@ if (loading) {
       <div className="fixed bottom-24 right-4 z-40 flex flex-col gap-2">
         <button
           type="button"
-          onClick={() => setOcrOpen(true)}
+          onClick={() => {
+            setFormOpen(false); // tắt form + nếu đang mở
+            setOcrOpen(true);
+          }}
           className="flex h-13 w-13 items-center justify-center rounded-full bg-white text-[hsl(var(--primary))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))]"
           style={{ width: "3.25rem", height: "3.25rem" }}
           aria-label="Quét ảnh"
@@ -364,7 +367,10 @@ if (loading) {
         </button>
         <button
           type="button"
-          onClick={openAdd}
+          onClick={() => {
+            setOcrOpen(false); // tắt form 📷 nếu đang mở
+            openAdd();
+          }}
           className="gradient-primary flex items-center justify-center rounded-full text-white shadow-lg hover:opacity-90"
           style={{ width: "3.25rem", height: "3.25rem" }}
           aria-label="Thêm giao dịch"
