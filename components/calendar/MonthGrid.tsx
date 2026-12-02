@@ -37,6 +37,27 @@ export function MonthGrid({
     return m;
   }, [transactions]);
 
+// Tính tổng chi lớn nhất trong tháng (để làm heatmap)
+// Tính số dư lớn nhất (âm/dương) trong tháng — dùng để scale gradient
+const maxAbsBalanceInMonth = useMemo(() => {
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  const ym = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+  const balanceByDate: Record<string, number> = {};
+  for (const t of transactions) {
+    if (!t.date.startsWith(ym)) continue;
+    if (t.type === "income") {
+      balanceByDate[t.date] = (balanceByDate[t.date] ?? 0) + t.amount;
+    } else if (t.type === "expense") {
+      balanceByDate[t.date] = (balanceByDate[t.date] ?? 0) - t.amount;
+    }
+  }
+
+  const absValues = Object.values(balanceByDate).map((v) => Math.abs(v));
+  return Math.max(1, ...absValues);
+}, [transactions, currentMonth]);
+
   const cells = useMemo(() => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
@@ -105,15 +126,16 @@ export function MonthGrid({
           const key = toDateKey(date);
           return (
             <DayCell
-              key={key}
-              dateKey={key}
-              dayNumber={date.getDate()}
-              isToday={key === todayKey}
-              isSelected={key === selectedDate}
-              isCurrentMonth={isCurrentMonth}
-              transactions={byDate[key] ?? []}
-              onClick={() => onSelectDate(key)}
-            />
+  key={key}
+  dateKey={key}
+  dayNumber={date.getDate()}
+  isToday={key === todayKey}
+  isSelected={key === selectedDate}
+  isCurrentMonth={isCurrentMonth}
+  transactions={byDate[key] ?? []}
+  maxAbsBalanceInMonth={maxAbsBalanceInMonth}
+  onClick={() => onSelectDate(key)}
+/>
           );
         })}
       </div>

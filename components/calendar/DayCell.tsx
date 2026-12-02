@@ -1,6 +1,7 @@
 "use client";
-import { Camera } from "lucide-react";
+
 import { useEffect, useState } from "react";
+import { Camera } from "lucide-react";
 import { formatCompact } from "@/lib/format";
 import { getImage } from "@/lib/db";
 import type { Transaction } from "@/lib/types";
@@ -12,6 +13,7 @@ interface DayCellProps {
   isSelected: boolean;
   isCurrentMonth: boolean;
   transactions: Transaction[];
+  maxAbsBalanceInMonth: number;
   onClick: () => void;
 }
 
@@ -22,6 +24,7 @@ export function DayCell({
   isSelected,
   isCurrentMonth,
   transactions,
+  maxAbsBalanceInMonth,
   onClick,
 }: DayCellProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -31,7 +34,6 @@ export function DayCell({
     .sort((a, b) => b.time.localeCompare(a.time))
     .find((t) => t.imageId);
 
-  // Load ảnh từ IndexedDB
   useEffect(() => {
     let mounted = true;
     if (latestWithImage?.imageId) {
@@ -58,7 +60,38 @@ export function DayCell({
 
   const hasTx = transactions.length > 0;
   const count = transactions.length;
-  const mainAmount = expense > 0 ? -expense : income;
+  const dayBalance = income - expense;
+
+  // Cường độ gradient = |balance| / maxAbsBalance
+  const heat =
+    maxAbsBalanceInMonth > 0
+      ? Math.min(1, Math.abs(dayBalance) / maxAbsBalanceInMonth)
+      : 0;
+
+  // Gradient theo số dư ngày
+  function getBalanceGradient(): string {
+    if (!hasTx) return "hsl(var(--muted))";
+    if (dayBalance === 0)
+      return "linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)";
+
+    if (dayBalance > 0) {
+      // Dương → xanh
+      if (heat < 0.2) return "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)";
+      if (heat < 0.4) return "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)";
+      if (heat < 0.6) return "linear-gradient(135deg, #bbf7d0 0%, #86efac 100%)";
+      if (heat < 0.8) return "linear-gradient(135deg, #86efac 0%, #4ade80 100%)";
+      return "linear-gradient(135deg, #4ade80 0%, #16a34a 100%)";
+    }
+
+    // Âm → đỏ
+    if (heat < 0.2) return "linear-gradient(135deg, #fef2f2 0%, #fecaca 100%)";
+    if (heat < 0.4) return "linear-gradient(135deg, #fecaca 0%, #fca5a5 100%)";
+    if (heat < 0.6) return "linear-gradient(135deg, #fca5a5 0%, #f87171 100%)";
+    if (heat < 0.8) return "linear-gradient(135deg, #f87171 0%, #ef4444 100%)";
+    return "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)";
+  }
+
+  const useLightText = hasTx && heat >= 0.6;
 
   // Ô trống
   if (!hasTx) {
@@ -103,16 +136,20 @@ export function DayCell({
       style={
         imageUrl
           ? { backgroundImage: `url(${imageUrl})` }
-          : {
-              background:
-                expense > 0
-                  ? "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)"
-                  : "linear-gradient(135deg, #22c55e 0%, #16a34a 100%)",
-            }
+          : { background: getBalanceGradient() }
       }
     >
       {/* Số ngày */}
-      <span className="day-cell-number">{dayNumber}</span>
+      <span
+        className="day-cell-number"
+        style={
+          !imageUrl && !useLightText
+            ? { color: "hsl(var(--foreground))", textShadow: "none" }
+            : undefined
+        }
+      >
+        {dayNumber}
+      </span>
 
       {/* Badge +N */}
       {count > 1 && (
@@ -122,12 +159,24 @@ export function DayCell({
       )}
 
       {/* Số tiền */}
-      <span className="day-cell-amount">
-        {mainAmount < 0 ? "-" : "+"}
-        {formatCompact(Math.abs(mainAmount))}
+      <span
+        className="day-cell-amount"
+        style={
+          !imageUrl && !useLightText
+            ? {
+                color: "hsl(var(--foreground))",
+                textShadow: "none",
+                background: "transparent",
+                backdropFilter: "none",
+              }
+            : undefined
+        }
+      >
+        {dayBalance > 0 ? "+" : dayBalance < 0 ? "-" : ""}
+        {formatCompact(Math.abs(dayBalance))}
       </span>
 
-      {/* Icon OCR nhỏ */}
+      {/* Icon OCR */}
       {hasOcr && (
         <span
           style={{
@@ -135,7 +184,7 @@ export function DayCell({
             bottom: "0.25rem",
             right: "0.375rem",
             zIndex: 2,
-            color: "white",
+            color: useLightText || imageUrl ? "white" : "hsl(var(--foreground))",
           }}
         >
           <Camera size={10} />
