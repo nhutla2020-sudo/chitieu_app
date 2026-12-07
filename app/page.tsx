@@ -267,7 +267,7 @@ export default function HomePage() {
                         <img
                           src="/images/piggy-bank.png"
                           alt="Tiết kiệm"
-                          className="absolute -right-3 -bottom-4 h-28 w-28 object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                          className="absolute -right-4 -bottom-6 h-[168px] w-[168px] object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
                         />
                       </div>
                     </div>
@@ -307,7 +307,7 @@ export default function HomePage() {
                         <img
                           src="/images/wallet-bank.png"
                           alt="Đã tiêu"
-                          className="absolute -right-3 -bottom-3 h-28 w-28 object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
+                          className="absolute -right-4 -bottom-4 h-[164px] w-[164px] object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
                         />
                       </div>
                     </div>
