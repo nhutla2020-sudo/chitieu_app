@@ -229,7 +229,7 @@ export default function HomePage() {
                   <div className="flip-card-inner shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-2xl">
                     
                     {/* MẶT TRƯỚC: TIẾT KIỆM */}
-                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-emerald-500/90 to-teal-700/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
+                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-emerald-500/90 to-teal-700/95 border border-white/20 px-5 py-4 relative overflow-visible group">
                       
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -273,7 +273,7 @@ export default function HomePage() {
                     </div>
 
                     {/* MẶT SAU: ĐÃ TIÊU */}
-                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600/90 to-red-900/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
+                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600/90 to-red-900/95 border border-white/20 px-5 py-4 relative overflow-visible group">
                       
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
