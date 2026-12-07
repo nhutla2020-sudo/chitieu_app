@@ -76,16 +76,20 @@
     min-height: 100%;
   }
 
+  /* ✅ ĐÃ GỘP 2 THẺ BODY LÀM 1 VÀ BỎ BACKGROUND-ATTACHMENT FIXED */
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     min-height: 100vh;
-    padding-bottom: env(safe-area-inset-bottom);
     
-    /* ✅ Họa tiết chấm bi mờ, phủ toàn trang, tự đổi màu theo theme */
+    /* Fix lỗi đè lên thanh trạng thái (tai thỏ/giờ/pin) trên iPhone */
+    padding-top: env(safe-area-inset-top, 20px);
+    /* Fix lỗi bị thanh menu dưới che mất nội dung */
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    
+    /* Họa tiết chấm bi */
     background-image: radial-gradient(hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px);
     background-size: 16px 16px;
-    background-attachment: fixed; 
   }
 }
 
@@ -148,10 +152,11 @@ input::placeholder, textarea::placeholder {
   color: hsl(var(--muted-foreground)) !important;
   opacity: 1;
 }
+
 /* ========== HIỆU ỨNG LẬT THẺ (FLIP CARD) ========== */
 .flip-card {
   perspective: 1000px;
-  -webkit-perspective: 1000px; /* Hỗ trợ Safari */
+  -webkit-perspective: 1000px;
 }
 .flip-card-inner {
   position: relative;
@@ -160,7 +165,7 @@ input::placeholder, textarea::placeholder {
   text-align: center;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d; /* Hỗ trợ Safari */
+  -webkit-transform-style: preserve-3d;
 }
 .flip-card.flipped .flip-card-inner {
   transform: rotateY(180deg);
@@ -176,7 +181,6 @@ input::placeholder, textarea::placeholder {
   flex-direction: column;
   justify-content: center;
   padding: 0.5rem;
-  /* ✅ QUAN TRỌNG: Thêm dòng này để sửa lỗi chồng chéo trên Safari */
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
 }
@@ -184,18 +188,3 @@ input::placeholder, textarea::placeholder {
   transform: rotateY(180deg);
   -webkit-transform: rotateY(180deg) translateZ(0);
 }
-
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    min-height: 100vh;
-    
-    /* ✅ Fix lỗi đè lên thanh trạng thái (tai thỏ/giờ/pin) trên iPhone */
-    padding-top: env(safe-area-inset-top, 20px);
-    /* Fix lỗi bị thanh menu dưới che mất nội dung */
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
-    
-    background-image: radial-gradient(hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px);
-    background-size: 16px 16px;
-    background-attachment: fixed; 
-  }

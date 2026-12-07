@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { BottomBar } from "@/components/ui/BottomBar";
-import { ThemeProvider } from "@/components/ThemeProvider"; // Nhớ tạo file này như hướng dẫn trước
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const inter = Inter({ subsets: ["latin", "vietnamese"] });
 
@@ -43,14 +43,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" suppressHydrationWarning>
-      <body className={inter.className + " antialiased"}>
+      {/* ✅ Thêm pb-24 trực tiếp vào body để chừa chỗ cho BottomBar, bỏ thẻ div bọc ngoài */}
+      <body className={`${inter.className} antialiased pb-24`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {/* ✅ Thêm relative để không chặn sự kiện click */}
-          <div className="relative min-h-screen pb-24">
-            {children}
-          </div>
           
-          {/* ✅ BottomBar nằm ngoài div content, tự động fixed */}
+          {/* Nội dung hiển thị trực tiếp, không bị bọc bởi div relative nữa */}
+          {children}
+          
+          {/* BottomBar nằm ngoài, tự động fixed */}
           <BottomBar />
           
           <Toaster position="top-center" richColors closeButton />
