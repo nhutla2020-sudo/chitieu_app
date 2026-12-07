@@ -36,6 +36,13 @@ export default function SettingsPage() {
   const [importCode, setImportCode] = useState("");
   const [copied, setCopied] = useState(false);
 
+    const handleCopy = () => {
+    const code = generateCode();
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    toast.success("Đã copy mã Code!");
+    setTimeout(() => setCopied(false), 2000);
+  };
   useEffect(() => {
     load();
     loadWallets();
