@@ -6,7 +6,7 @@ import { parseTransaction, type ParseResult } from "./parser";
 
 export interface OcrProgress {
   status: "loading" | "recognizing" | "parsing" | "done" | "error";
-  percent: number; // 0-100
+  percent: number;
   message: string;
 }
 
@@ -29,7 +29,6 @@ async function preprocessImage(file: File): Promise<string> {
         return;
       }
 
-      // Resize max 1600px
       const maxSize = 1600;
       let { width, height } = img;
       if (width > maxSize || height > maxSize) {
@@ -42,12 +41,10 @@ async function preprocessImage(file: File): Promise<string> {
 
       ctx.drawImage(img, 0, 0, width, height);
 
-      // Grayscale + tăng contrast
       const imageData = ctx.getImageData(0, 0, width, height);
       const data = imageData.data;
       for (let i = 0; i < data.length; i += 4) {
         const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-        // Tăng contrast: đẩy giá trị về 2 cực
         const contrast = 1.3;
         const adjusted = Math.min(255, Math.max(0, (gray - 128) * contrast + 128));
         data[i] = adjusted;
@@ -65,6 +62,7 @@ async function preprocessImage(file: File): Promise<string> {
 
 /**
  * OCR ảnh → text (dùng tesseract.js, chạy trong worker)
+ * ✅ ĐÃ SỬA: xóa logger và tham số thứ hai "1"
  */
 export async function runOcrFromImage(
   file: File,
@@ -86,25 +84,24 @@ export async function runOcrFromImage(
     message: "Đang tải bộ nhận dạng tiếng Việt…",
   });
 
-  const worker = await createWorker("vie+eng", 1, {
-    logger: (m) => {
-      if (m.status === "recognizing text") {
-        onProgress?.({
-          status: "recognizing",
-          percent: 15 + Math.round(m.progress * 75),
-          message: `Đang đọc ảnh… ${Math.round(m.progress * 100)}%`,
-        });
-      }
-    },
-  });
+  // ✅ CHỈ CÒN DÒNG NÀY — không logger, không tham số 1
+  const worker = await createWorker("vie+eng");
 
   try {
+    onProgress?.({
+      status: "recognizing",
+      percent: 20,
+      message: "Đang đọc ảnh…",
+    });
+
     const { data } = await worker.recognize(preprocessed);
+
     onProgress?.({
       status: "done",
       percent: 100,
       message: "Đọc xong",
     });
+
     return data.text;
   } finally {
     await worker.terminate();

@@ -4,11 +4,16 @@ import { useRef, useState } from "react";
 import { Camera, Image as ImageIcon, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Portal } from "@/components/ui/Portal";
+import {
+  runOcrFromImage,
+  processOcrText,
+  type PipelineResult,
+} from "@/lib/ocr/pipeline";
 
 interface OcrUploaderProps {
   open: boolean;
   onClose: () => void;
-  onResult: (result: any, imageBase64: string) => void;
+  onResult: (result: PipelineResult, imageBase64: string) => void;
 }
 
 export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
@@ -19,84 +24,96 @@ export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
   if (!open) return null;
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("handleFile chạy, file:", e.target.files?.[0]?.name);
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast.error("Vui lòng chọn file ảnh");
+    if (!file) {
+      console.log("Không có file");
       return;
     }
+    e.target.value = "";
 
     setLoading(true);
+    toast.loading("Đang đọc ảnh...", { id: "ocr-toast" });
+
     try {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        
-        // Giả lập delay OCR
-        setTimeout(() => {
-          setLoading(false);
-          onClose(); 
-        }, 1000);
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      toast.error("Có lỗi xảy ra khi đọc ảnh");
+      console.log("Bắt đầu OCR...");
+      const base64String = await fileToBase64(file);
+      const text = await runOcrFromImage(file);
+      console.log("OCR xong, text:", text);
+      const result = processOcrText(text);
+
+      if (!result.ok) {
+        toast.error(result.reason || "Ảnh không hợp lệ", { id: "ocr-toast" });
+        setLoading(false);
+        return;
+      }
+
+      toast.success("Đã đọc xong!", { id: "ocr-toast" });
+      setLoading(false);
+      onResult(result, base64String);
+      onClose();
+    } catch (err) {
+      console.error("Lỗi OCR:", err);
+      toast.error("Không thể đọc ảnh này!", { id: "ocr-toast" });
       setLoading(false);
     }
   };
 
   return (
     <Portal>
-      {/* ✅ Lớp nền tối (Overlay) - Bấm ra ngoài để đóng */}
-      <div 
+      {/* Overlay chỉ đóng khi click ra ngoài vùng trắng */}
+      <div
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
         onClick={onClose}
       >
-        {/* ✅ Khung Form: Đảm bảo có màu nền đặc (bg-card) và viền (border) */}
-        <div 
+        <div
           className="w-full max-w-sm overflow-hidden rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] p-4">
             <h2 className="text-base font-semibold text-[hsl(var(--foreground))]">
-              Quét ảnh giao dịch
+              Quét Bill Ngân hàng
             </h2>
             <button
               onClick={onClose}
-              className="rounded-full p-1.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+              className="rounded-full p-1.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
             >
               <X size={18} />
             </button>
           </div>
 
-          {/* Body */}
           <div className="p-5 flex flex-col items-center space-y-4">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-900/30">
               <Camera size={32} className="text-teal-600 dark:text-teal-400" />
             </div>
-            
+
             <p className="text-center text-sm text-[hsl(var(--muted-foreground))]">
-              Chụp hoặc chọn ảnh biến động số dư ngân hàng. App sẽ tự động đọc số tiền và ngày tháng.
+              Chỉ hỗ trợ đọc Bill biến động số dư ngân hàng.
             </p>
 
             <div className="flex w-full flex-col gap-2 pt-2">
-              {/* Nút Mở Camera */}
               <button
-                onClick={() => cameraInputRef.current?.click()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  cameraInputRef.current?.click();
+                }}
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-teal-700 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
               >
-                {loading ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
+                {loading ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Camera size={18} />
+                )}
                 {loading ? "Đang xử lý..." : "Mở Camera chụp"}
               </button>
-
-              {/* Nút Chọn Từ Thư Viện */}
               <button
-                onClick={() => fileInputRef.current?.click()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-4 py-3 text-sm font-medium text-[hsl(var(--foreground))] transition hover:bg-[hsl(var(--muted))] disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-4 py-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] disabled:opacity-50"
               >
                 <ImageIcon size={18} />
                 Chọn từ thư viện
@@ -104,24 +121,35 @@ export function OcrUploader({ open, onClose, onResult }: OcrUploaderProps) {
             </div>
           </div>
         </div>
-
-        {/* Input ẩn */}
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          ref={cameraInputRef}
-          onChange={handleFile}
-          className="hidden"
-        />
-        <input
-          type="file"
-          accept="image/*"
-          ref={fileInputRef}
-          onChange={handleFile}
-          className="hidden"
-        />
       </div>
+
+      {/* ✅ Input file nằm NGOÀI overlay, không bị ảnh hưởng bởi onClick của overlay */}
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        ref={cameraInputRef}
+        onChange={handleFile}
+        onClick={(e) => e.stopPropagation()}
+        className="hidden"
+      />
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        onChange={handleFile}
+        onClick={(e) => e.stopPropagation()}
+        className="hidden"
+      />
     </Portal>
   );
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
