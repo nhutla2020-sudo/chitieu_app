@@ -61,7 +61,6 @@ export function DayCell({
     <div
       onClick={onClick}
       className={clsx(
-        // ✅ Dùng aspect-square để ô luôn vuông, giữ nguyên tỷ lệ khi zoom
         "relative flex flex-col w-full aspect-square m-0.5 cursor-pointer select-none transition-all duration-200 rounded-2xl overflow-hidden border border-black/5 dark:border-white/5",
         !thumbnail && bgColor,
         !isCurrentMonth && "opacity-40 grayscale-[50%]",
@@ -76,24 +75,22 @@ export function DayCell({
         </>
       )}
 
-      {/* BADGE (Đóng đinh góc trên phải) */}
+      {/* ✅ BADGE: Nhỏ gọn, không viền, không bóng, nằm gọn góc trên phải */}
       {transactions.length > 1 && (
         <span className={clsx(
-          "absolute top-1 right-1 z-50 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm border",
-          thumbnail 
-            ? "bg-black/60 text-white border-white/20 backdrop-blur-md" 
-            : "bg-white text-slate-800 border-black/5"
+          "absolute top-1 right-1 z-50 text-[8px] font-black leading-none",
+          thumbnail ? "text-white drop-shadow-md" : "text-slate-500 dark:text-slate-400"
         )}>
           +{transactions.length}
         </span>
       )}
 
-      {/* ✅ DÙNG GRID CHỐNG VỠ: Hàng trên chứa số ngày, Hàng dưới chứa tiền */}
+      {/* NỘI DUNG */}
       <div className="relative z-10 w-full h-full p-1 flex flex-col justify-between">
-        {/* Số ngày - Nằm trên */}
+        {/* Số ngày */}
         <span
           className={clsx(
-            "text-[11px] font-black self-start leading-none",
+            "text-[11px] font-black self-start leading-none mt-0.5",
             thumbnail 
               ? "text-white drop-shadow-md" 
               : isToday 
@@ -104,7 +101,7 @@ export function DayCell({
           {dayNumber}
         </span>
 
-        {/* Số tiền - Nằm dưới, tự động thu nhỏ nếu quá dài */}
+        {/* Số tiền */}
         {hasTransactions && (
           <span
             className={clsx(
