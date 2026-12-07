@@ -183,8 +183,7 @@ export default function HomePage() {
       <PullToRefresh onRefresh={load}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           {/* Header gradient */}
-          <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">
-            <div className="mx-auto max-w-2xl">
+      <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">            <div className="mx-auto max-w-2xl">
               <div className="mb-3 flex items-center gap-2">
                 <img
                   src="/icons/web-app-manifest-192x192.png"
@@ -208,7 +207,7 @@ export default function HomePage() {
                 {formatVND(totalAssets)}
               </p>
 
-              {/* ✅ THẺ LẬT: ĐÃ FIX LỖI MỜ CHỮ */}
+                            {/* ✅ THẺ LẬT: FULL HIỆU ỨNG ĐỒ HỌA */}
               <div className="w-full mt-4 perspective-1000">
                 <div
                   className={`flip-card h-[120px] w-full cursor-pointer transition-transform duration-500 ${
@@ -219,7 +218,7 @@ export default function HomePage() {
                   <div className="flip-card-inner shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-2xl">
                     
                     {/* MẶT TRƯỚC: TIẾT KIỆM */}
-                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-700 px-5 py-4 relative overflow-hidden group">
+                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-emerald-500/90 to-teal-700/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
                       
                       {/* Họa tiết chấm bi */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -235,17 +234,16 @@ export default function HomePage() {
 
                       <Wallet className="absolute -left-4 -top-4 w-24 h-24 text-white/5 rotate-12 pointer-events-none" />
                       <TrendingUp className="absolute right-1/2 bottom-0 w-16 h-16 text-white/5 pointer-events-none" />
-                      
                       <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/10 to-transparent rounded-t-2xl pointer-events-none"></div>
                       
                       <div className="flex w-full h-full items-center justify-between relative z-10">
                         <div className="flex flex-col text-left">
-                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-300 animate-pulse"></span>
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase drop-shadow-md">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></span>
                             Tiết kiệm được
-                            <RefreshCcw size={12} className="text-white/80 group-hover:rotate-180 transition-transform duration-500" />
+                            <RefreshCcw size={12} className="text-white group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className="text-3xl font-bold tracking-tight text-white">
+                          <p className="text-3xl font-black tracking-tight text-green-300 drop-shadow-lg">
                             {totalSavings >= 0 ? "+" : "-"}
                             {formatVND(Math.abs(totalSavings))}
                           </p>
@@ -260,7 +258,7 @@ export default function HomePage() {
                     </div>
 
                     {/* MẶT SAU: ĐÃ TIÊU */}
-                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600 to-red-900 px-5 py-4 relative overflow-hidden group">
+                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600/90 to-red-900/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
                       
                       {/* Họa tiết chấm bi */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
@@ -285,7 +283,7 @@ export default function HomePage() {
                             Đã tiêu
                             <RefreshCcw size={12} className="text-white/80 group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className="text-3xl font-bold tracking-tight text-white">
+                          <p className="text-3xl font-bold tracking-tight text-white drop-shadow-sm">
                             {totalAllExpense > 0
                               ? `-${formatVND(totalAllExpense)}`
                               : formatVND(0)}
@@ -299,12 +297,11 @@ export default function HomePage() {
                         />
                       </div>
                     </div>
-                    
+      </div>              
+</div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
           {/* Content kéo lên đè header */}
           <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3 relative z-10">
