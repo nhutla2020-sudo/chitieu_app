@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useTransactionStore } from "@/lib/store/transactions";
 import { useWalletStore } from "@/lib/store/wallets";
+import { useBudgetStore } from "@/lib/store/budget"; // ✅ Thêm import BudgetStore
 import { WalletCard } from "@/components/wallet/WalletCard";
 import { WalletForm } from "@/components/wallet/WalletForm";
 import * as db from "@/lib/db";
@@ -14,11 +15,15 @@ import { CategoryManager } from "@/components/settings/CategoryManager";
 
 export default function SettingsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
+  const categories = useTransactionStore((s) => s.categories); // ✅ Lấy danh mục
   const load = useTransactionStore((s) => s.load);
   const clearAll = useTransactionStore((s) => s.clearAll);
 
   const wallets = useWalletStore((s) => s.wallets);
   const loadWallets = useWalletStore((s) => s.load);
+
+  const budgets = useBudgetStore((s) => s.budgets); // ✅ Lấy ngân sách
+  const loadBudgets = useBudgetStore((s) => s.load); // ✅ Lấy hàm load ngân sách
 
   const { theme, setTheme } = useTheme();
 
@@ -34,11 +39,21 @@ export default function SettingsPage() {
   useEffect(() => {
     load();
     loadWallets();
-  }, [load, loadWallets]);
+    loadBudgets(); // ✅ Load ngân sách
+  }, [load, loadWallets, loadBudgets]);
 
-  // Tạo mã Code (Mã hóa JSON thành Base64)
+  // ==========================================
+  // 1. XUẤT MÃ CODE (BACKUP TOÀN BỘ)
+  // ==========================================
   const generateCode = () => {
-    const data = { transactions, wallets, version: 1 };
+    const data = {
+      transactions,
+      wallets,
+      budgets,
+      categories,
+      version: 1,
+      exportedAt: new Date().toISOString()
+    };
     const jsonStr = JSON.stringify(data);
     // Dùng encodeURIComponent để hỗ trợ tiếng Việt
     return btoa(unescape(encodeURIComponent(jsonStr)));
@@ -52,6 +67,9 @@ export default function SettingsPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // ==========================================
+  // 2. NHẬP MÃ CODE (RESTORE TOÀN BỘ)
+  // ==========================================
   const handleImport = async () => {
     try {
       if (!importCode.trim()) return toast.error("Vui lòng dán mã Code!");
@@ -64,18 +82,35 @@ export default function SettingsPage() {
         throw new Error("Mã Code không hợp lệ!");
       }
 
-      // Ghi đè dữ liệu
+      // Ghi đè Giao dịch
       await db.saveAllTransactions(data.transactions);
       
-      // Nếu có dữ liệu ví thì bạn có thể thêm logic ghi đè ví ở đây
-      // Ví dụ: useWalletStore.setState({ wallets: data.wallets });
+      // Ghi đè Ví
+      if (data.wallets && Array.isArray(data.wallets)) {
+        useWalletStore.setState({ wallets: data.wallets });
+      }
 
+      // Ghi đè Ngân sách
+      if (data.budgets && Array.isArray(data.budgets)) {
+        useBudgetStore.setState({ budgets: data.budgets });
+      }
+
+      // Ghi đè Danh mục
+      if (data.categories && Array.isArray(data.categories)) {
+        useTransactionStore.setState({ categories: data.categories });
+      }
+
+      // Load lại toàn bộ state
       await load();
-      toast.success(`Đã nhập ${data.transactions.length} giao dịch thành công!`);
+      await loadWallets();
+      await loadBudgets();
+
+      toast.success(`Đã khôi phục toàn bộ dữ liệu thành công!`);
       setCodeModalOpen(false);
       setImportCode("");
     } catch (error) {
       toast.error("Mã Code không hợp lệ hoặc bị lỗi!");
+      console.error(error);
     }
   };
 
@@ -220,7 +255,6 @@ export default function SettingsPage() {
             {transactions.length} giao dịch đang lưu
           </p>
           <div className="space-y-2">
-            {/* ✅ Thay thế nút Xuất/Nhập JSON bằng nút Nhập/Xuất Code */}
             <button
               onClick={() => {
                 setCodeMode("export");
@@ -229,7 +263,7 @@ export default function SettingsPage() {
               type="button"
               className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              📦 Xuất mã Code (Sao lưu)
+              📦 Xuất mã Code (Sao lưu toàn bộ)
             </button>
             <button
               onClick={() => {
@@ -239,7 +273,7 @@ export default function SettingsPage() {
               type="button"
               className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              📥 Nhập mã Code (Khôi phục)
+              📥 Nhập mã Code (Khôi phục toàn bộ)
             </button>
             
             <button
@@ -285,7 +319,7 @@ export default function SettingsPage() {
         }}
       />
 
-      {/* ✅ Modal Nhập/Xuất Mã Code */}
+      {/* Modal Nhập/Xuất Mã Code */}
       {codeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl bg-[hsl(var(--card))] p-5 shadow-xl">
@@ -304,7 +338,7 @@ export default function SettingsPage() {
             {codeMode === "export" ? (
               <div className="space-y-3">
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                  Copy đoạn mã dưới đây để sao lưu hoặc chuyển sang thiết bị khác.
+                  Copy đoạn mã dưới đây để sao lưu toàn bộ Giao dịch, Ví, Ngân sách và Danh mục.
                 </p>
                 <div className="relative">
                   <textarea
@@ -325,7 +359,7 @@ export default function SettingsPage() {
               <div className="space-y-3">
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   Dán mã Code bạn đã copy từ thiết bị khác vào đây. <br/>
-                  <span className="font-semibold text-red-500">Lưu ý: Dữ liệu hiện tại sẽ bị ghi đè!</span>
+                  <span className="font-semibold text-red-500">Lưu ý: Dữ liệu hiện tại sẽ bị ghi đè toàn bộ!</span>
                 </p>
                 <textarea
                   value={importCode}
@@ -338,7 +372,7 @@ export default function SettingsPage() {
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white hover:opacity-90"
                 >
                   <ClipboardPaste size={16} />
-                  Nhập dữ liệu
+                  Khôi phục toàn bộ
                 </button>
               </div>
             )}
