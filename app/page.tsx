@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Plus, Wallet, Moon, Sun, RefreshCcw } from "lucide-react";
+import { Camera, Plus, Wallet, Moon, Sun, RefreshCcw, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { TransactionForm } from "@/components/transaction/TransactionForm";
@@ -183,7 +183,7 @@ export default function HomePage() {
       <PullToRefresh onRefresh={load}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           {/* Header gradient */}
-          <div className="gradient-primary px-4 pb-16 pt-6 text-white">
+          <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">
             <div className="mx-auto max-w-2xl">
               <div className="mb-3 flex items-center gap-2">
                 <img
@@ -208,54 +208,98 @@ export default function HomePage() {
                 {formatVND(totalAssets)}
               </p>
 
-              {/* ✅ THẺ LẬT: MẶT TRƯỚC TIẾT KIỆM - MẶT SAU ĐÃ TIÊU */}
-              <div className="w-full">
+              {/* ✅ THẺ LẬT: ĐÃ FIX LỖI MỜ CHỮ */}
+              <div className="w-full mt-4 perspective-1000">
                 <div
-                  className={`flip-card h-[80px] w-full cursor-pointer ${
+                  className={`flip-card h-[120px] w-full cursor-pointer transition-transform duration-500 ${
                     isFlipped ? "flipped" : ""
                   }`}
                   onClick={() => setIsFlipped(!isFlipped)}
                 >
-                  <div className="flip-card-inner">
+                  <div className="flip-card-inner shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-2xl">
+                    
                     {/* MẶT TRƯỚC: TIẾT KIỆM */}
-                    <div className="flip-card-front bg-white/15 backdrop-blur-sm border border-white/10 px-4 py-2">
-                      <div className="flex w-full items-center justify-between">
+                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-700 px-5 py-4 relative overflow-hidden group">
+                      
+                      {/* Họa tiết chấm bi */}
+                      <div className="absolute inset-0 opacity-10 pointer-events-none">
+                        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                          <defs>
+                            <pattern id="pattern-circles" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                              <circle cx="2" cy="2" r="1.5" fill="currentColor" className="text-white"></circle>
+                            </pattern>
+                          </defs>
+                          <rect x="0" y="0" width="100%" height="100%" fill="url(#pattern-circles)"></rect>
+                        </svg>
+                      </div>
+
+                      <Wallet className="absolute -left-4 -top-4 w-24 h-24 text-white/5 rotate-12 pointer-events-none" />
+                      <TrendingUp className="absolute right-1/2 bottom-0 w-16 h-16 text-white/5 pointer-events-none" />
+                      
+                      <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/10 to-transparent rounded-t-2xl pointer-events-none"></div>
+                      
+                      <div className="flex w-full h-full items-center justify-between relative z-10">
                         <div className="flex flex-col text-left">
-                          <p className="opacity-80 flex items-center gap-1 text-[11px] mb-0.5">
-                            Tiết kiệm được <RefreshCcw size={10} className="opacity-60" />
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-300 animate-pulse"></span>
+                            Tiết kiệm được
+                            <RefreshCcw size={12} className="text-white/80 group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className={`text-lg font-bold ${totalSavings >= 0 ? "text-green-300" : "text-red-300"}`}>
-                            {totalSavings >= 0 ? "+" : ""}{formatVND(totalSavings)}
+                          <p className="text-3xl font-bold tracking-tight text-white">
+                            {totalSavings >= 0 ? "+" : "-"}
+                            {formatVND(Math.abs(totalSavings))}
                           </p>
                         </div>
-                        {/* ✅ ĐÃ GẮN LINK ẢNH HE0 ĐẤT */}
-                        <img 
-                          src="/images/piggy-bank.png" 
-                          alt="Tiết kiệm" 
-                          className="h-12 w-12 object-contain drop-shadow-md"
+                        
+                        <img
+                          src="/images/piggy-bank.png"
+                          alt="Tiết kiệm"
+                          className="absolute -right-3 -bottom-4 h-28 w-28 object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
                         />
                       </div>
                     </div>
 
                     {/* MẶT SAU: ĐÃ TIÊU */}
-                    <div className="flip-card-back bg-white/15 backdrop-blur-sm border border-white/10 px-4 py-2">
-                      <div className="flex w-full items-center justify-between">
+                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600 to-red-900 px-5 py-4 relative overflow-hidden group">
+                      
+                      {/* Họa tiết chấm bi */}
+                      <div className="absolute inset-0 opacity-10 pointer-events-none">
+                        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                          <defs>
+                            <pattern id="pattern-circles-2" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                              <circle cx="2" cy="2" r="1.5" fill="currentColor" className="text-white"></circle>
+                            </pattern>
+                          </defs>
+                          <rect x="0" y="0" width="100%" height="100%" fill="url(#pattern-circles-2)"></rect>
+                        </svg>
+                      </div>
+
+                      <Camera className="absolute -right-4 -bottom-4 w-24 h-24 text-white/5 -rotate-12 pointer-events-none" />
+                      <Wallet className="absolute left-0 top-0 w-16 h-16 text-white/5 pointer-events-none" />
+                      <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/10 to-transparent rounded-t-2xl pointer-events-none"></div>
+
+                      <div className="flex w-full h-full items-center justify-between relative z-10">
                         <div className="flex flex-col text-left">
-                          <p className="opacity-80 flex items-center gap-1 text-[11px] mb-0.5">
-                            Đã tiêu <RefreshCcw size={10} className="opacity-60" />
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+                            Đã tiêu
+                            <RefreshCcw size={12} className="text-white/80 group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className="text-lg font-bold text-red-300">
-                            -{formatVND(totalAllExpense)}
+                          <p className="text-3xl font-bold tracking-tight text-white">
+                            {totalAllExpense > 0
+                              ? `-${formatVND(totalAllExpense)}`
+                              : formatVND(0)}
                           </p>
                         </div>
-                        {/* ✅ ĐÃ GẮN LINK ẢNH TÚI TIỀN */}
-                        <img 
-                          src="https://cdn3d.iconscout.com/3d/premium/thumb/wallet-6639437-5546431.png" 
-                          alt="Đã tiêu" 
-                          className="h-12 w-12 object-contain drop-shadow-md"
+                        
+                        <img
+                          src="/images/wallet-bank.png"
+                          alt="Đã tiêu"
+                          className="absolute -right-3 -bottom-3 h-28 w-28 object-contain drop-shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
                         />
                       </div>
                     </div>
+                    
                   </div>
                 </div>
               </div>
@@ -263,7 +307,7 @@ export default function HomePage() {
           </div>
 
           {/* Content kéo lên đè header */}
-          <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3">
+          <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3 relative z-10">
             {/* Ví */}
             <div className="card p-3">
               <button
@@ -278,15 +322,12 @@ export default function HomePage() {
                   {showWallets ? "Ẩn" : "Xem"}
                 </span>
               </button>
-              
+
               {showWallets && (
                 <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {wallets.map((w) => (
                     <div key={w.id} className="w-[150px] shrink-0">
-                      <WalletCard
-                        wallet={w}
-                        transactions={transactions}
-                      />
+                      <WalletCard wallet={w} transactions={transactions} />
                     </div>
                   ))}
                 </div>
@@ -339,7 +380,9 @@ export default function HomePage() {
               }
               onToday={() => {
                 const d = new Date();
-                setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+                setCurrentMonth(
+                  new Date(d.getFullYear(), d.getMonth(), 1)
+                );
                 selectDate(toDateKey(d));
               }}
             />
@@ -351,19 +394,19 @@ export default function HomePage() {
                   transactions={dayTxs}
                   onAdd={openAdd}
                   onEdit={openEdit}
-                  onDelete={remove}  
+                  onDelete={remove}
                 />
               </div>
             )}
           </div>
 
           <TransactionForm
-          open={formOpen}
-          onClose={() => setFormOpen(false)}
-          onSave={handleSave}
-          initial={editingTx}
-          defaultDate={selectedDate ?? undefined}   // ✅ đổi null -> undefined
-        />
+            open={formOpen}
+            onClose={() => setFormOpen(false)}
+            onSave={handleSave}
+            initial={editingTx}
+            defaultDate={selectedDate ?? undefined}
+          />
 
           <OcrUploader
             open={ocrOpen}
@@ -393,7 +436,7 @@ export default function HomePage() {
           />
         </main>
       </PullToRefresh>
-      
+
       {/* FAB group */}
       <div className="fixed bottom-24 right-4 z-40 flex flex-col gap-2">
         <button

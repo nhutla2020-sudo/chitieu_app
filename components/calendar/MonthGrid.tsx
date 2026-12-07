@@ -1,5 +1,5 @@
 "use client";
-import { vi } from "date-fns/locale"; // Thêm dòng này
+import { vi } from "date-fns/locale"; 
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayCell } from "./DayCell";
@@ -36,11 +36,9 @@ export function MonthGrid({
   onNextMonth,
   onToday,
 }: MonthGridProps) {
-  // Tính toán danh sách 42 ngày (6 tuần) cho lưới lịch
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(monthStart);
-    // startOfWeek với { weekStartsOn: 1 } để tuần bắt đầu từ Thứ 2
     const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
     const endDate = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
@@ -60,13 +58,11 @@ export function MonthGrid({
           <ChevronLeft size={20} className="text-[hsl(var(--foreground))]" />
         </button>
         
-                <div className="flex items-center gap-3">
-          {/* Thêm locale: vi để hiển thị tiếng Việt */}
+        <div className="flex items-center gap-3">
           <h2 className="text-base font-bold text-[hsl(var(--foreground))] capitalize">
             {format(currentMonth, "MMMM, yyyy", { locale: vi })}
           </h2>
           
-          {/* Fix nút Hôm nay bị trắng: Dùng màu cứng hoặc cấu hình lại class */}
           <button
             onClick={onToday}
             className="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 font-medium hover:bg-blue-200 transition-colors dark:bg-blue-900/40 dark:text-blue-300"
@@ -97,21 +93,17 @@ export function MonthGrid({
       </div>
 
       {/* LƯỚI NGÀY */}
-      <div className="grid grid-cols-7 auto-rows-fr">
+      <div className="grid grid-cols-7 auto-rows-fr p-1">
         {days.map((day) => {
-          // ✅ An toàn: day luôn là một Date object hợp lệ từ eachDayOfInterval
           const dateStr = format(day, "yyyy-MM-dd");
           
-          // Lấy giao dịch của ngày này
           const dayTransactions = transactions.filter(
             (t) => t.date === dateStr
           );
 
           return (
-            <div
-              key={dateStr}
-              className="border-b border-r border-[hsl(var(--border))] last:border-r-0 [&:nth-child(7n)]:border-r-0"
-            >
+            // ✅ Sửa ở đây: Bỏ các class border-b, border-r, thay bằng div bọc ngoài đơn giản
+            <div key={dateStr} className="flex items-center justify-center">
               <DayCell
                 date={dateStr}
                 transactions={dayTransactions}
