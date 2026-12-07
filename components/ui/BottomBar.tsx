@@ -50,7 +50,7 @@ export function BottomBar() {
                   "relative z-10 flex items-center justify-center transition-transform duration-300",
                   isActive ? "text-teal-600 dark:text-teal-400 scale-110" : "text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
                 )}>
-                  <Icon size={30} strokeWidth={isActive ? 2.5 : 2} />
+                  <Icon size={25} strokeWidth={isActive ? 2.5 : 2} />
                 </div>
 
                 {/* ❌ Đã xóa đoạn <span>{item.label}</span> ở đây */}
