@@ -185,6 +185,17 @@ input::placeholder, textarea::placeholder {
   -webkit-transform: rotateY(180deg) translateZ(0);
 }
 
-body {
-  overflow-x: hidden;
-}
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    min-height: 100vh;
+    
+    /* ✅ Fix lỗi đè lên thanh trạng thái (tai thỏ/giờ/pin) trên iPhone */
+    padding-top: env(safe-area-inset-top, 20px);
+    /* Fix lỗi bị thanh menu dưới che mất nội dung */
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    
+    background-image: radial-gradient(hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px);
+    background-size: 16px 16px;
+    background-attachment: fixed; 
+  }
