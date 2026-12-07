@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Moon, Sun, Trash2, Pencil, Copy, ClipboardPaste, X } from "lucide-react";
+import { Moon, Sun, Trash2, Pencil, Copy, ClipboardPaste, X, Check } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useTransactionStore } from "@/lib/store/transactions";
