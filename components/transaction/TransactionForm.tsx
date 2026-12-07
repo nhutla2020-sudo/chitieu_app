@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { toDateKey } from "@/lib/format";
 import { CATEGORIES } from "@/lib/ocr/categoryMapper";
 import { useWalletStore } from "@/lib/store/wallets";
 import { Portal } from "@/components/ui/Portal";
@@ -15,9 +16,9 @@ import type {
 interface TransactionFormProps {
   open: boolean;
   onClose: () => void;
-  onSave: (input: TransactionInput) => Promise<void>;
+  onSave: (input: TransactionInput) => void | Promise<void>;
   initial?: Transaction | null;
-  defaultDate: string;
+  defaultDate?: string;   // ✅ thêm dấu ?
 }
 
 const TYPES: { value: TransactionType; label: string }[] = [
@@ -55,7 +56,7 @@ export function TransactionForm({
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("an_uong");
-  const [date, setDate] = useState(defaultDate);
+  const [date, setDate] = useState (initial?.date ?? defaultDate ?? toDateKey(new Date()));
   const [time, setTime] = useState(nowTime());
   const [note, setNote] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
@@ -89,8 +90,7 @@ export function TransactionForm({
       setType("expense");
       setAmount("");
       setCategory("an_uong");
-      setDate(defaultDate);
-      setTime(nowTime());
+      setDate(defaultDate ?? toDateKey(new Date()));      setTime(nowTime());
       setNote("");
       setMethod("cash");
       setBank("");

@@ -3,7 +3,7 @@ import { PullToRefresh } from "@/components/ui/PullToRefresh";
 import { Camera, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTransactionStore } from "@/lib/store/transactions";
-import { formatVND, formatDateVN } from "@/lib/format";
+import { formatVND, formatDateVN, toDateKey  } from "@/lib/format";
 import { DEFAULT_CATEGORIES, getCategoryName } from "@/lib/ocr/categoryMapper";
 import type { TransactionType } from "@/lib/types";
 import { EmptyState } from "@/components/ui/EmptyState";

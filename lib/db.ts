@@ -18,10 +18,13 @@ export async function getTransactionsByDate(date: string): Promise<Transaction[]
   return all.filter((t) => t.date === date);
 }
 
-export async function addTransaction(tx: Transaction): Promise<void> {
-  const all = await getAllTransactions();
-  all.push(tx);
-  await saveAllTransactions(all);
+export async function addTransaction(
+  tx: Transaction,
+  imageBase64?: string
+): Promise<void> {
+  const all = JSON.parse(localStorage.getItem("transactions") || "[]");
+  all.push(imageBase64 ? { ...tx, imageBase64 } : tx);
+  localStorage.setItem("transactions", JSON.stringify(all));
 }
 
 export async function updateTransaction(tx: Transaction): Promise<void> {

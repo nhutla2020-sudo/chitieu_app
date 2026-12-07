@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import * as db from "@/lib/db";
+import type { Transaction, TransactionInput } from "@/lib/types";
+
 import { DEFAULT_CATEGORIES, type Category } from "@/lib/ocr/categoryMapper";
-import type { Transaction } from "@/lib/types";
 
 interface TransactionState {
   transactions: Transaction[];
@@ -11,7 +12,8 @@ interface TransactionState {
   loading: boolean;
 
   load: () => Promise<void>;
-  add: (tx: Transaction) => Promise<void>;
+  // ✅ Sửa interface để nhận thêm imageBase64 (tùy chọn)
+  add: (tx: TransactionInput, imageBase64?: string) => Promise<void>;
   update: (tx: Transaction) => Promise<void>;
   remove: (id: string) => Promise<void>;
   clearAll: () => Promise<void>;
@@ -38,10 +40,20 @@ export const useTransactionStore = create<TransactionState>()(
         set({ transactions: txs, loading: false });
       },
 
-      add: async (tx) => {
-        await db.addTransaction(tx);
-        set((s) => ({ transactions: [...s.transactions, tx] }));
-      },
+      // ✅ Cập nhật hàm add để nhận imageBase64 và lưu ảnh (nếu có)
+      add: async (txInput, imageBase64) => {
+  // ✅ Tự động tạo id và createdAt nếu đây là giao dịch mới
+  const tx: Transaction = {
+    ...txInput,
+    id: crypto.randomUUID(), // Hoặc dùng uuid/nanoid nếu bạn có cài
+    createdAt: new Date().toISOString(),
+        source: txInput.source ?? "manual",   // ✅ thêm dòng này
+
+  };
+  
+  await db.addTransaction(tx, imageBase64);
+  set((s) => ({ transactions: [...s.transactions, tx] }));
+},
 
       update: async (tx) => {
         await db.updateTransaction(tx);
@@ -90,7 +102,6 @@ export const useTransactionStore = create<TransactionState>()(
     }),
     {
       name: "transactions-store",
-      // Chỉ persist categories, không persist transactions (vì đã có IndexedDB)
       partialize: (state) => ({ categories: state.categories }),
     }
   )

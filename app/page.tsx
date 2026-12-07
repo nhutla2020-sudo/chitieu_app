@@ -344,25 +344,26 @@ export default function HomePage() {
               }}
             />
 
-            {/* Chi tiết ngày */}
-            <div className="card p-4 mb-6">
-              <DayDetailPanel
-                date={selectedDate}
-                transactions={dayTxs}
-                onAdd={openAdd}
-                onEdit={openEdit}
-                onDelete={remove}
-              />
-            </div>
+            {selectedDate && (
+              <div className="card p-4 mb-6">
+                <DayDetailPanel
+                  date={selectedDate}
+                  transactions={dayTxs}
+                  onAdd={openAdd}
+                  onEdit={openEdit}
+                  onDelete={remove}  
+                />
+              </div>
+            )}
           </div>
 
           <TransactionForm
-            open={formOpen}
-            onClose={() => setFormOpen(false)}
-            onSave={handleSave}
-            initial={editingTx}
-            defaultDate={selectedDate}
-          />
+          open={formOpen}
+          onClose={() => setFormOpen(false)}
+          onSave={handleSave}
+          initial={editingTx}
+          defaultDate={selectedDate ?? undefined}   // ✅ đổi null -> undefined
+        />
 
           <OcrUploader
             open={ocrOpen}

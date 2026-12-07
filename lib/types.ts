@@ -126,6 +126,7 @@ export interface Transaction {
   confidence?: number; // 0-1, chỉ có khi source = "ocr"/"shortcut"
   createdAt: string; // ISO string
   walletId?: string;
+  imageBase64?: string;
 }
 
 /** Giao dịch như được lưu trong key 'tx' (không kèm ảnh) */
