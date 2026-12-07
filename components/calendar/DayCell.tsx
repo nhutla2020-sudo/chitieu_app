@@ -37,22 +37,30 @@ export function DayCell({
   const thumbnail = transactions.find((t) => t.imageBase64)?.imageBase64;
 
   let displayAmount = "";
-  // Đổi màu nền đậm hơn, màu chữ đậm hơn để không bị "sáng sang"
   let amountColor = "";
   let bgColor = "bg-slate-200/50 dark:bg-slate-800/50"; 
 
   if (hasTransactions) {
-    if (totalExpense >= totalIncome) {
-      displayAmount = `-${formatShortCurrency(totalExpense)}`;
-      amountColor = "text-red-700 bg-white/90 dark:text-red-300 dark:bg-black/60 shadow-sm";
-      bgColor = "bg-red-200/70 dark:bg-red-950/60"; // Đỏ đậm hơn
-    } else {
-      displayAmount = `+${formatShortCurrency(totalIncome)}`;
+    // ✅ Tính số dư thực tế của ngày (Thu - Chi)
+    const netAmount = totalIncome - totalExpense; 
+
+    if (netAmount > 0) {
+      // Nếu dư (Thu > Chi) -> Hiển thị số dương màu xanh
+      displayAmount = `+${formatShortCurrency(netAmount)}`;
       amountColor = "text-green-700 bg-white/90 dark:text-green-300 dark:bg-black/60 shadow-sm";
-      bgColor = "bg-green-200/70 dark:bg-green-950/60"; // Xanh đậm hơn
+      bgColor = "bg-green-200/70 dark:bg-green-950/60";
+    } else if (netAmount < 0) {
+      // Nếu âm (Chi > Thu) -> Hiển thị số âm màu đỏ
+      displayAmount = `-${formatShortCurrency(Math.abs(netAmount))}`;
+      amountColor = "text-red-700 bg-white/90 dark:text-red-300 dark:bg-black/60 shadow-sm";
+      bgColor = "bg-red-200/70 dark:bg-red-950/60";
+    } else {
+      // Nếu Thu = Chi (Hòa vốn) -> Hiển thị 0 hoặc số dương
+      displayAmount = `0`;
+      amountColor = "text-slate-700 bg-white/90 dark:text-slate-300 dark:bg-black/60 shadow-sm";
+      bgColor = "bg-slate-200/70 dark:bg-slate-800/60";
     }
   }
-
   return (
     <div
       onClick={onClick}

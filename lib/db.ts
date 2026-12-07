@@ -4,6 +4,27 @@ import type { Transaction } from "./types";
 const TX_KEY = "transactions";
 const IMG_PREFIX = "img_";
 
+// ✅ Thêm hàm lưu Ví
+const WALLET_KEY = "wallets";
+export async function saveAllWallets(wallets: any[]): Promise<void> {
+  await set(WALLET_KEY, wallets);
+}
+
+export async function getAllWallets(): Promise<any[]> {
+  const data = await get<any[]>(WALLET_KEY);
+  return data ?? [];
+}
+
+// ✅ Thêm hàm lưu Ngân sách
+const BUDGET_KEY = "budgets";
+export async function saveAllBudgets(budgets: any[]): Promise<void> {
+  await set(BUDGET_KEY, budgets);
+}
+
+export async function getAllBudgets(): Promise<any[]> {
+  const data = await get<any[]>(BUDGET_KEY);
+  return data ?? [];
+}
 export async function getAllTransactions(): Promise<Transaction[]> {
   const data = await get<Transaction[]>(TX_KEY);
   return data ?? [];

@@ -42,8 +42,8 @@ export default function SettingsPage() {
     loadBudgets(); // ✅ Load ngân sách
   }, [load, loadWallets, loadBudgets]);
 
-  // ==========================================
-  // 1. XUẤT MÃ CODE (BACKUP TOÀN BỘ)
+    // ==========================================
+  // 1. XUẤT MÃ CODE (Chuẩn UTF-8 mới)
   // ==========================================
   const generateCode = () => {
     const data = {
@@ -55,52 +55,51 @@ export default function SettingsPage() {
       exportedAt: new Date().toISOString()
     };
     const jsonStr = JSON.stringify(data);
-    // Dùng encodeURIComponent để hỗ trợ tiếng Việt
-    return btoa(unescape(encodeURIComponent(jsonStr)));
-  };
-
-  const handleCopy = () => {
-    const code = generateCode();
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    toast.success("Đã copy mã Code!");
-    setTimeout(() => setCopied(false), 2000);
+    
+    // ✅ Dùng TextEncoder để mã hóa an toàn mọi ký tự tiếng Việt
+    const bytes = new TextEncoder().encode(jsonStr);
+    const binString = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
+    return btoa(binString);
   };
 
   // ==========================================
-  // 2. NHẬP MÃ CODE (RESTORE TOÀN BỘ)
+  // 2. NHẬP MÃ CODE (Chuẩn UTF-8 mới)
   // ==========================================
-  const handleImport = async () => {
+    const handleImport = async () => {
     try {
       if (!importCode.trim()) return toast.error("Vui lòng dán mã Code!");
       
-      // Giải mã Base64
-      const jsonStr = decodeURIComponent(escape(atob(importCode.trim())));
+      const binString = atob(importCode.trim());
+      const bytes = Uint8Array.from(binString, (m) => m.codePointAt(0)!);
+      const jsonStr = new TextDecoder().decode(bytes);
+      
       const data = JSON.parse(jsonStr);
 
       if (!data.transactions || !Array.isArray(data.transactions)) {
         throw new Error("Mã Code không hợp lệ!");
       }
 
-      // Ghi đè Giao dịch
+      // 1. Lưu Giao dịch
       await db.saveAllTransactions(data.transactions);
       
-      // Ghi đè Ví
+      // 2. Lưu Ví (Gọi hàm vừa thêm)
       if (data.wallets && Array.isArray(data.wallets)) {
+        await db.saveAllWallets(data.wallets);
         useWalletStore.setState({ wallets: data.wallets });
       }
 
-      // Ghi đè Ngân sách
+      // 3. Lưu Ngân sách (Gọi hàm vừa thêm)
       if (data.budgets && Array.isArray(data.budgets)) {
+        await db.saveAllBudgets(data.budgets);
         useBudgetStore.setState({ budgets: data.budgets });
       }
 
-      // Ghi đè Danh mục
+      // 4. Lưu Danh mục
       if (data.categories && Array.isArray(data.categories)) {
         useTransactionStore.setState({ categories: data.categories });
       }
 
-      // Load lại toàn bộ state
+      // 5. Load lại toàn bộ giao diện
       await load();
       await loadWallets();
       await loadBudgets();
@@ -132,11 +131,35 @@ export default function SettingsPage() {
     URL.revokeObjectURL(url);
   }
 
-  async function handleClearAll() {
-    if (!confirm("Xóa TOÀN BỘ giao dịch? Không hoàn tác được.")) return;
-    if (!confirm("Chắc chắn chưa? Bấm OK để xóa.")) return;
-    await clearAll();
-    toast.success("Đã xóa toàn bộ dữ liệu");
+    async function handleClearAll() {
+    if (!confirm("Xóa TOÀN BỘ dữ liệu (Giao dịch, Ví, Ngân sách, Danh mục)? Không hoàn tác được.")) return;
+    if (!confirm("Chắc chắn chưa? Bấm OK để xóa sạch mọi thứ.")) return;
+
+    try {
+      // 1. Xóa toàn bộ giao dịch (đã có sẵn)
+      await clearAll(); 
+
+      // 2. Xóa toàn bộ Ví (Quan trọng: Phải xóa cả trong DB và Store)
+      await db.saveAllWallets([]); // Xóa trong Database
+      useWalletStore.setState({ wallets: [] }); // Xóa trong bộ nhớ (Zustand)
+      
+      // 3. Xóa toàn bộ Ngân sách
+      await db.saveAllBudgets([]); // Xóa trong Database
+      useBudgetStore.setState({ budgets: [] }); // Xóa trong bộ nhớ (Zustand)
+
+      // 4. Reset lại danh mục về mặc định (nếu cần)
+      // useTransactionStore.getState().resetCategories();
+
+      // Tải lại giao diện
+      await load();
+      await loadWallets();
+      await loadBudgets();
+
+      toast.success("Đã xóa sạch toàn bộ dữ liệu!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Có lỗi xảy ra khi xóa dữ liệu!");
+    }
   }
 
   return (

@@ -97,14 +97,20 @@ export default function HomePage() {
   // Tính số tiền tiết kiệm (Thu - Chi)
   const totalSavings = totalAllIncome - totalAllExpense;
 
-  const totalAssets = useMemo(
-    () =>
-      wallets.reduce(
-        (sum, w) => sum + calcWalletBalance(w, transactions),
-        0
-      ),
-    [wallets, transactions]
-  );
+    const totalAssets = useMemo(() => {
+    // 1. Tính tổng số dư ban đầu của tất cả các ví
+    const initialBalance = wallets.reduce((sum, w) => sum + w.initialBalance, 0);
+    
+    // 2. Cộng tất cả Thu nhập và trừ tất cả Chi tiêu
+    let income = 0;
+    let expense = 0;
+    transactions.forEach((t) => {
+      if (t.type === "income") income += t.amount;
+      else if (t.type === "expense") expense += t.amount;
+    });
+
+    return initialBalance + income - expense;
+  }, [wallets, transactions]);
 
   const currentMonthBudget = useMemo(() => {
     const ym = `${currentMonth.getFullYear()}-${String(
