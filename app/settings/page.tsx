@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Moon, Sun, Trash2, Pencil } from "lucide-react";
+import { Moon, Sun, Trash2, Pencil, Copy, ClipboardPaste, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useTransactionStore } from "@/lib/store/transactions";
@@ -25,40 +25,59 @@ export default function SettingsPage() {
   const [walletFormOpen, setWalletFormOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
 
-  // Tải dữ liệu
-  // ✅ ĐÚNG
+  // Trạng thái cho Modal Nhập/Xuất Code
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [codeMode, setCodeMode] = useState<"export" | "import">("export");
+  const [importCode, setImportCode] = useState("");
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     load();
     loadWallets();
-  }, [load, loadWallets]); // Thêm dependency array
+  }, [load, loadWallets]);
 
-  function exportJSON() {
-    const data = JSON.stringify(transactions, null, 2);
-    const blob = new Blob([data], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `chitieu-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  // Tạo mã Code (Mã hóa JSON thành Base64)
+  const generateCode = () => {
+    const data = { transactions, wallets, version: 1 };
+    const jsonStr = JSON.stringify(data);
+    // Dùng encodeURIComponent để hỗ trợ tiếng Việt
+    return btoa(unescape(encodeURIComponent(jsonStr)));
+  };
 
-  async function importJSON(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleCopy = () => {
+    const code = generateCode();
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    toast.success("Đã copy mã Code!");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleImport = async () => {
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as Transaction[];
-      if (!Array.isArray(parsed)) throw new Error("Sai format");
-      await db.saveAllTransactions(parsed);
+      if (!importCode.trim()) return toast.error("Vui lòng dán mã Code!");
+      
+      // Giải mã Base64
+      const jsonStr = decodeURIComponent(escape(atob(importCode.trim())));
+      const data = JSON.parse(jsonStr);
+
+      if (!data.transactions || !Array.isArray(data.transactions)) {
+        throw new Error("Mã Code không hợp lệ!");
+      }
+
+      // Ghi đè dữ liệu
+      await db.saveAllTransactions(data.transactions);
+      
+      // Nếu có dữ liệu ví thì bạn có thể thêm logic ghi đè ví ở đây
+      // Ví dụ: useWalletStore.setState({ wallets: data.wallets });
+
       await load();
-      toast.success(`Đã nhập ${parsed.length} giao dịch`);
-    } catch (err) {
-      toast.error("File không hợp lệ");
-      console.error(err);
+      toast.success(`Đã nhập ${data.transactions.length} giao dịch thành công!`);
+      setCodeModalOpen(false);
+      setImportCode("");
+    } catch (error) {
+      toast.error("Mã Code không hợp lệ hoặc bị lỗi!");
     }
-    e.target.value = "";
-  }
+  };
 
   function exportCSV() {
     const headers = ["Ngày", "Giờ", "Loại", "Số tiền", "Danh mục", "Ghi chú", "Phương thức", "Ngân hàng"];
@@ -201,24 +220,28 @@ export default function SettingsPage() {
             {transactions.length} giao dịch đang lưu
           </p>
           <div className="space-y-2">
+            {/* ✅ Thay thế nút Xuất/Nhập JSON bằng nút Nhập/Xuất Code */}
             <button
-              onClick={exportJSON}
+              onClick={() => {
+                setCodeMode("export");
+                setCodeModalOpen(true);
+              }}
               type="button"
               className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              ⬇ Xuất JSON (backup)
+              📦 Xuất mã Code (Sao lưu)
             </button>
-            <label className="block">
-              <span className="block w-full cursor-pointer rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-center text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
-                ⬆ Nhập JSON (restore)
-              </span>
-              <input
-                type="file"
-                accept=".json"
-                onChange={importJSON}
-                className="hidden"
-              />
-            </label>
+            <button
+              onClick={() => {
+                setCodeMode("import");
+                setCodeModalOpen(true);
+              }}
+              type="button"
+              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+            >
+              📥 Nhập mã Code (Khôi phục)
+            </button>
+            
             <button
               onClick={exportCSV}
               type="button"
@@ -261,6 +284,67 @@ export default function SettingsPage() {
           }
         }}
       />
+
+      {/* ✅ Modal Nhập/Xuất Mã Code */}
+      {codeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-[hsl(var(--card))] p-5 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[hsl(var(--foreground))]">
+                {codeMode === "export" ? "Xuất mã Code" : "Nhập mã Code"}
+              </h3>
+              <button 
+                onClick={() => setCodeModalOpen(false)} 
+                className="text-[hsl(var(--muted-foreground))] hover:text-red-500"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {codeMode === "export" ? (
+              <div className="space-y-3">
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                  Copy đoạn mã dưới đây để sao lưu hoặc chuyển sang thiết bị khác.
+                </p>
+                <div className="relative">
+                  <textarea
+                    readOnly
+                    value={generateCode()}
+                    className="h-24 w-full resize-none rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-2 text-[10px] font-mono text-[hsl(var(--foreground))]"
+                  />
+                  <button
+                    onClick={handleCopy}
+                    className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:opacity-90"
+                  >
+                    {copied ? <Check size={12} /> : <Copy size={12} />}
+                    {copied ? "Đã copy" : "Copy"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                  Dán mã Code bạn đã copy từ thiết bị khác vào đây. <br/>
+                  <span className="font-semibold text-red-500">Lưu ý: Dữ liệu hiện tại sẽ bị ghi đè!</span>
+                </p>
+                <textarea
+                  value={importCode}
+                  onChange={(e) => setImportCode(e.target.value)}
+                  placeholder="Dán mã code vào đây..."
+                  className="h-24 w-full resize-none rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-2 text-[10px] font-mono text-[hsl(var(--foreground))] focus:outline-none focus:ring-1 focus:ring-teal-500"
+                />
+                <button
+                  onClick={handleImport}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white hover:opacity-90"
+                >
+                  <ClipboardPaste size={16} />
+                  Nhập dữ liệu
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

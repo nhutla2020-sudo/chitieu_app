@@ -1,5 +1,5 @@
 "use client";
-
+import { clsx } from "clsx";
 import { Camera, Plus, Wallet, Moon, Sun, RefreshCcw, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
@@ -243,9 +243,14 @@ export default function HomePage() {
                             Tiết kiệm được
                             <RefreshCcw size={12} className="text-white group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className="text-3xl font-black tracking-tight text-green-300 drop-shadow-lg">
-                            {totalSavings >= 0 ? "+" : "-"}
-                            {formatVND(Math.abs(totalSavings))}
+                                                    <p className={clsx(
+                            "text-3xl font-black tracking-tight drop-shadow-lg",
+                            totalSavings > 0 ? "text-green-300" : "text-white" // Nếu âm thì hiện màu trắng (hoặc xám)
+                          )}>
+                            {totalSavings > 0 
+                              ? `+${formatVND(totalSavings)}` 
+                              : formatVND(0) // Nếu âm hoặc bằng 0 thì hiển thị 0
+                            }
                           </p>
                         </div>
                         
