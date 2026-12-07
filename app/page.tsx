@@ -97,9 +97,9 @@ export default function HomePage() {
   // Tính số tiền tiết kiệm (Thu - Chi)
   const totalSavings = totalAllIncome - totalAllExpense;
 
-    const totalAssets = useMemo(() => {
+  const totalAssets = useMemo(() => {
     // 1. Tính tổng số dư ban đầu của tất cả các ví
-    const initialBalance = wallets.reduce((sum, w) => sum + w.initialBalance, 0);
+    const initialBalance = wallets.reduce((sum, w) => sum + (w.initialBalance || 0), 0);
     
     // 2. Cộng tất cả Thu nhập và trừ tất cả Chi tiêu
     let income = 0;
@@ -157,14 +157,17 @@ export default function HomePage() {
     setOcrReviewOpen(true);
   }
 
+  // ✅ Hàm làm mới toàn bộ dữ liệu (dùng cho PullToRefresh)
+  const handleRefresh = async () => {
+    await load();
+    await loadWallets();
+    await loadBudgets();
+    toast.success("Đã làm mới dữ liệu");
+  };
+
   if (loading) {
     return (
-      <PullToRefresh
-        onRefresh={async () => {
-          await Promise.all([load(), loadWallets(), loadBudgets()]);
-          toast.success("Đã làm mới");
-        }}
-      >
+      <PullToRefresh onRefresh={handleRefresh}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           <div className="gradient-primary px-4 pb-16 pt-6">
             <div className="mx-auto max-w-2xl">
@@ -186,7 +189,8 @@ export default function HomePage() {
 
   return (
     <>
-      <PullToRefresh onRefresh={load}>
+      {/* ✅ Sửa lỗi: Truyền handleRefresh vào thay vì load */}
+      <PullToRefresh onRefresh={handleRefresh}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           {/* Header gradient */}
           <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">
@@ -249,13 +253,13 @@ export default function HomePage() {
                             Tiết kiệm được
                             <RefreshCcw size={12} className="text-white group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                                                    <p className={clsx(
+                          <p className={clsx(
                             "text-3xl font-black tracking-tight drop-shadow-lg",
-                            totalSavings > 0 ? "text-green-300" : "text-white" // Nếu âm thì hiện màu trắng (hoặc xám)
+                            totalSavings > 0 ? "text-green-300" : "text-white"
                           )}>
                             {totalSavings > 0 
                               ? `+${formatVND(totalSavings)}` 
-                              : formatVND(0) // Nếu âm hoặc bằng 0 thì hiển thị 0
+                              : formatVND(0)
                             }
                           </p>
                         </div>

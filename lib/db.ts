@@ -3,28 +3,10 @@ import type { Transaction } from "./types";
 
 const TX_KEY = "transactions";
 const IMG_PREFIX = "img_";
-
-// ✅ Thêm hàm lưu Ví
 const WALLET_KEY = "wallets";
-export async function saveAllWallets(wallets: any[]): Promise<void> {
-  await set(WALLET_KEY, wallets);
-}
-
-export async function getAllWallets(): Promise<any[]> {
-  const data = await get<any[]>(WALLET_KEY);
-  return data ?? [];
-}
-
-// ✅ Thêm hàm lưu Ngân sách
 const BUDGET_KEY = "budgets";
-export async function saveAllBudgets(budgets: any[]): Promise<void> {
-  await set(BUDGET_KEY, budgets);
-}
 
-export async function getAllBudgets(): Promise<any[]> {
-  const data = await get<any[]>(BUDGET_KEY);
-  return data ?? [];
-}
+// ================== GIAO DỊCH ==================
 export async function getAllTransactions(): Promise<Transaction[]> {
   const data = await get<Transaction[]>(TX_KEY);
   return data ?? [];
@@ -43,9 +25,21 @@ export async function addTransaction(
   tx: Transaction,
   imageBase64?: string
 ): Promise<void> {
-  const all = JSON.parse(localStorage.getItem("transactions") || "[]");
-  all.push(imageBase64 ? { ...tx, imageBase64 } : tx);
-  localStorage.setItem("transactions", JSON.stringify(all));
+  // ✅ Sửa: Lấy dữ liệu từ IndexedDB thay vì localStorage
+  const all = await getAllTransactions();
+  
+  // Nếu có ảnh, lưu ảnh vào kho ảnh (tùy chọn)
+  if (imageBase64) {
+    await saveImage(tx.id, imageBase64);
+  }
+
+  // Thêm giao dịch mới (kèm theo id ảnh nếu có)
+  const newTx = imageBase64 ? { ...tx, imageId: tx.id } : tx;
+  
+  all.push(newTx);
+  
+  // ✅ Lưu lại toàn bộ vào IndexedDB
+  await saveAllTransactions(all);
 }
 
 export async function updateTransaction(tx: Transaction): Promise<void> {
@@ -66,14 +60,27 @@ export async function deleteTransaction(id: string): Promise<void> {
   await saveAllTransactions(all.filter((t) => t.id !== id));
 }
 
-export async function clearAllTransactions(): Promise<void> {
-  const all = await getAllTransactions();
-  for (const tx of all) {
-    if (tx.imageId) await del(IMG_PREFIX + tx.imageId);
-  }
-  await clear();
+// ================== VÍ ==================
+export async function saveAllWallets(wallets: any[]): Promise<void> {
+  await set(WALLET_KEY, wallets);
 }
 
+export async function getAllWallets(): Promise<any[]> {
+  const data = await get<any[]>(WALLET_KEY);
+  return data ?? [];
+}
+
+// ================== NGÂN SÁCH ==================
+export async function saveAllBudgets(budgets: any[]): Promise<void> {
+  await set(BUDGET_KEY, budgets);
+}
+
+export async function getAllBudgets(): Promise<any[]> {
+  const data = await get<any[]>(BUDGET_KEY);
+  return data ?? [];
+}
+
+// ================== ẢNH (OCR) ==================
 export async function saveImage(id: string, base64: string): Promise<void> {
   await set(IMG_PREFIX + id, base64);
 }
@@ -87,7 +94,18 @@ export async function estimateUsage(): Promise<number> {
   const allKeys = await keys();
   return allKeys.filter((k) => String(k).startsWith(IMG_PREFIX)).length;
 }
-// ✅ HÀM NÀY ĐANG BỊ THIẾU - THÊM VÀO ĐÂY
+
+// ================== XÓA DỮ LIỆU ==================
 export async function clearAll(): Promise<void> {
-  await del(TX_KEY);
+  await clearAllTransactions();
+  await del(WALLET_KEY);
+  await del(BUDGET_KEY);
+}
+
+export async function clearAllTransactions(): Promise<void> {
+  const all = await getAllTransactions();
+  for (const tx of all) {
+    if (tx.imageId) await del(IMG_PREFIX + tx.imageId);
+  }
+  await del(TX_KEY); // Chỉ xóa key giao dịch, giữ lại các key khác nếu cần
 }

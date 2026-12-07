@@ -233,24 +233,26 @@ export function TransactionForm({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <div className="min-w-0">
+                    <div className="grid grid-cols-2 gap-2">
+            <div className="min-w-0 flex flex-col">
               <label className={labelClass}>Ngày</label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className={dateTimeInputClass}
+                // ✅ Thêm appearance-none, w-full, min-w-0 để không bị tràn
+                className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
                 required
               />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex flex-col">
               <label className={labelClass}>Giờ</label>
               <input
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className={dateTimeInputClass}
+                // ✅ Thêm appearance-none, w-full, min-w-0 để không bị tràn
+                className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
               />
             </div>
           </div>
