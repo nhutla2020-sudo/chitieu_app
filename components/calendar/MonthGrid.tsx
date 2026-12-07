@@ -46,6 +46,7 @@ export function MonthGrid({
   }, [currentMonth]);
 
   return (
+    // ✅ Đã đóng thẻ div đúng cách ở cuối file
     <div className="flex flex-col w-full bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
       
       {/* HEADER: Chuyển tháng */}
@@ -93,17 +94,15 @@ export function MonthGrid({
       </div>
 
       {/* LƯỚI NGÀY */}
-      <div className="grid grid-cols-7 auto-rows-fr p-1">
+      <div className="grid grid-cols-7 auto-rows-fr gap-1.5 p-2">
         {days.map((day) => {
           const dateStr = format(day, "yyyy-MM-dd");
-          
           const dayTransactions = transactions.filter(
             (t) => t.date === dateStr
           );
 
           return (
-            // ✅ Sửa ở đây: Bỏ các class border-b, border-r, thay bằng div bọc ngoài đơn giản
-            <div key={dateStr} className="flex items-center justify-center">
+            <div key={dateStr} className="w-full">
               <DayCell
                 date={dateStr}
                 transactions={dayTransactions}
