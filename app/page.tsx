@@ -183,7 +183,8 @@ export default function HomePage() {
       <PullToRefresh onRefresh={load}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           {/* Header gradient */}
-      <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">            <div className="mx-auto max-w-2xl">
+          <div className="gradient-primary px-4 pb-16 pt-6 text-white relative rounded-b-[2.5rem]">
+            <div className="mx-auto max-w-2xl">
               <div className="mb-3 flex items-center gap-2">
                 <img
                   src="/icons/web-app-manifest-192x192.png"
@@ -207,7 +208,7 @@ export default function HomePage() {
                 {formatVND(totalAssets)}
               </p>
 
-                            {/* ✅ THẺ LẬT: FULL HIỆU ỨNG ĐỒ HỌA */}
+              {/* ✅ THẺ LẬT */}
               <div className="w-full mt-4 perspective-1000">
                 <div
                   className={`flip-card h-[120px] w-full cursor-pointer transition-transform duration-500 ${
@@ -220,7 +221,6 @@ export default function HomePage() {
                     {/* MẶT TRƯỚC: TIẾT KIỆM */}
                     <div className="flip-card-front rounded-2xl bg-gradient-to-br from-emerald-500/90 to-teal-700/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
                       
-                      {/* Họa tiết chấm bi */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                           <defs>
@@ -260,7 +260,6 @@ export default function HomePage() {
                     {/* MẶT SAU: ĐÃ TIÊU */}
                     <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-600/90 to-red-900/95 border border-white/20 px-5 py-4 relative overflow-hidden group">
                       
-                      {/* Họa tiết chấm bi */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                           <defs>
@@ -297,11 +296,12 @@ export default function HomePage() {
                         />
                       </div>
                     </div>
-      </div>              
-</div>
+
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
 
           {/* Content kéo lên đè header */}
           <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3 relative z-10">
