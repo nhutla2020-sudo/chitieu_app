@@ -45,6 +45,20 @@ export function MonthGrid({
     return eachDayOfInterval({ start: startDate, end: endDate });
   }, [currentMonth]);
 
+  // ✅ Tính mức chi cao nhất trong tháng
+  const maxExpenseInMonth = useMemo(() => {
+    const monthlyTxs = transactions.filter(t => 
+      t.date.startsWith(`${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`)
+    );
+    const dailyExpenses: Record<string, number> = {};
+    monthlyTxs.forEach(t => {
+      if (t.type === "expense") {
+        dailyExpenses[t.date] = (dailyExpenses[t.date] || 0) + t.amount;
+      }
+    });
+    return Math.max(...Object.values(dailyExpenses), 0);
+  }, [transactions, currentMonth]);
+
   return (
     // ✅ Đã đóng thẻ div đúng cách ở cuối file
     <div className="flex flex-col w-full bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
@@ -110,6 +124,8 @@ export function MonthGrid({
                 isSelected={selectedDate === dateStr}
                 isCurrentMonth={isSameMonth(day, currentMonth)}
                 onClick={() => onSelectDate(dateStr)}
+                maxExpenseInMonth={maxExpenseInMonth} // ✅ Thêm dòng này
+
               />
             </div>
           );
