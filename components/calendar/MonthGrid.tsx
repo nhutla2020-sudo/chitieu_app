@@ -1,5 +1,5 @@
 "use client";
-import { vi } from "date-fns/locale"; 
+
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayCell } from "./DayCell";
@@ -14,6 +14,7 @@ import {
   isSameMonth,
   isToday as isTodayFn,
 } from "date-fns";
+import { vi } from "date-fns/locale"; // ✅ Để hiển thị tháng bằng tiếng Việt
 
 interface MonthGridProps {
   currentMonth: Date;
@@ -36,31 +37,40 @@ export function MonthGrid({
   onNextMonth,
   onToday,
 }: MonthGridProps) {
+  // Tính toán danh sách 42 ngày (6 tuần) cho lưới lịch
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(monthStart);
+    // startOfWeek với { weekStartsOn: 1 } để tuần bắt đầu từ Thứ 2
     const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
     const endDate = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
     return eachDayOfInterval({ start: startDate, end: endDate });
   }, [currentMonth]);
 
-  // ✅ Tính mức chi cao nhất trong tháng
-  const maxExpenseInMonth = useMemo(() => {
-    const monthlyTxs = transactions.filter(t => 
-      t.date.startsWith(`${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`)
-    );
+  // ✅ Tính mức chi cao nhất và mức THU cao nhất trong tháng để làm Heatmap
+  const { maxExpenseInMonth, maxIncomeInMonth } = useMemo(() => {
+    const monthStr = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    const monthlyTxs = transactions.filter(t => t.date.startsWith(monthStr));
+    
     const dailyExpenses: Record<string, number> = {};
+    const dailyIncomes: Record<string, number> = {};
+    
     monthlyTxs.forEach(t => {
       if (t.type === "expense") {
         dailyExpenses[t.date] = (dailyExpenses[t.date] || 0) + t.amount;
+      } else if (t.type === "income") {
+        dailyIncomes[t.date] = (dailyIncomes[t.date] || 0) + t.amount;
       }
     });
-    return Math.max(...Object.values(dailyExpenses), 0);
+
+    return {
+      maxExpenseInMonth: Math.max(...Object.values(dailyExpenses), 0),
+      maxIncomeInMonth: Math.max(...Object.values(dailyIncomes), 0)
+    };
   }, [transactions, currentMonth]);
 
   return (
-    // ✅ Đã đóng thẻ div đúng cách ở cuối file
     <div className="flex flex-col w-full bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
       
       {/* HEADER: Chuyển tháng */}
@@ -77,10 +87,9 @@ export function MonthGrid({
           <h2 className="text-base font-bold text-[hsl(var(--foreground))] capitalize">
             {format(currentMonth, "MMMM, yyyy", { locale: vi })}
           </h2>
-          
           <button
             onClick={onToday}
-            className="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 font-medium hover:bg-blue-200 transition-colors dark:bg-blue-900/40 dark:text-blue-300"
+            className="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 font-medium hover:bg-teal-100 transition-colors dark:bg-teal-900/40 dark:text-teal-300"
           >
             Hôm nay
           </button>
@@ -108,15 +117,20 @@ export function MonthGrid({
       </div>
 
       {/* LƯỚI NGÀY */}
-      <div className="grid grid-cols-7 auto-rows-fr gap-1.5 p-2">
+      <div className="grid grid-cols-7 auto-rows-fr p-1 gap-1">
         {days.map((day) => {
           const dateStr = format(day, "yyyy-MM-dd");
+          
+          // Lấy giao dịch của ngày này
           const dayTransactions = transactions.filter(
             (t) => t.date === dateStr
           );
 
           return (
-            <div key={dateStr} className="w-full">
+            <div
+              key={dateStr}
+              className="w-full"
+            >
               <DayCell
                 date={dateStr}
                 transactions={dayTransactions}
@@ -124,8 +138,8 @@ export function MonthGrid({
                 isSelected={selectedDate === dateStr}
                 isCurrentMonth={isSameMonth(day, currentMonth)}
                 onClick={() => onSelectDate(dateStr)}
-                maxExpenseInMonth={maxExpenseInMonth} // ✅ Thêm dòng này
-
+                maxExpenseInMonth={maxExpenseInMonth} // ✅ Truyền mức chi cao nhất
+                maxIncomeInMonth={maxIncomeInMonth}   // ✅ Truyền mức thu cao nhất
               />
             </div>
           );

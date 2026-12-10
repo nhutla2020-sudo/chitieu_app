@@ -10,7 +10,8 @@ interface DayCellProps {
   isSelected: boolean;
   isCurrentMonth: boolean;
   onClick: () => void;
-  maxExpenseInMonth: number; // ✅ Nhận thêm prop này để biết mức chi cao nhất
+  maxExpenseInMonth: number; // ✅ Nhận mức chi cao nhất
+  maxIncomeInMonth: number;  // ✅ Nhận mức thu cao nhất
 }
 
 function formatShortCurrency(amount: number): string {
@@ -27,6 +28,7 @@ export function DayCell({
   isCurrentMonth,
   onClick,
   maxExpenseInMonth,
+  maxIncomeInMonth,
 }: DayCellProps) {
   if (!date) return <div className="w-full aspect-square" />;
 
@@ -45,27 +47,35 @@ export function DayCell({
 
   if (hasTransactions) {
     if (netAmount > 0) {
-      // Ngày có lãi (Thu > Chi) -> Màu xanh
+      // ✅ NGÀY CÓ LÃI (THU > CHI): TÍNH ĐỘ ĐẬM NHẠT CHO MÀU XANH
       displayAmount = `+${formatShortCurrency(netAmount)}`;
-      bgColor = "bg-green-100 dark:bg-green-900/40 border-green-200 dark:border-green-800";
-      amountTextColor = "text-green-700 dark:text-green-300";
+      
+      const percent = maxIncomeInMonth > 0 ? (totalIncome / maxIncomeInMonth) : 0;
+      
+      if (percent < 0.3) {
+        bgColor = "bg-green-50 dark:bg-green-950/20 border-green-100 dark:border-green-900/50";
+        amountTextColor = "text-green-500 dark:text-green-400";
+      } else if (percent < 0.7) {
+        bgColor = "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800";
+        amountTextColor = "text-green-600 dark:text-green-400";
+      } else {
+        bgColor = "bg-green-200 dark:bg-green-900/50 border-green-300 dark:border-green-700";
+        amountTextColor = "text-green-700 dark:text-green-300";
+      }
+
     } else if (netAmount < 0) {
-      // ✅ TÍNH TOÁN ĐỘ ĐẬM NHẠT DỰA TRÊN MỨC CHI
+      // ✅ NGÀY CHI TIÊU (CHI > THU): TÍNH ĐỘ ĐẬM NHẠT CHO MÀU ĐỎ
       displayAmount = `-${formatShortCurrency(Math.abs(netAmount))}`;
       
-      // Tính % chi so với ngày chi nhiều nhất trong tháng (0% - 100%)
       const percent = maxExpenseInMonth > 0 ? (totalExpense / maxExpenseInMonth) : 0;
       
       if (percent < 0.3) {
-        // Chi ít (< 30% mức cao nhất) -> Đỏ rất nhạt
         bgColor = "bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/50";
         amountTextColor = "text-red-500 dark:text-red-400";
       } else if (percent < 0.7) {
-        // Chi trung bình (30% - 70%) -> Đỏ vừa
         bgColor = "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800";
         amountTextColor = "text-red-600 dark:text-red-400";
       } else {
-        // Chi nhiều (> 70%) -> Đỏ đậm, nổi bật
         bgColor = "bg-red-200 dark:bg-red-900/50 border-red-300 dark:border-red-700";
         amountTextColor = "text-red-700 dark:text-red-300";
       }
@@ -87,7 +97,6 @@ export function DayCell({
         isSelected && "ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-[hsl(var(--background))]"
       )}
     >
-      {/* LỚP NỀN ẢNH */}
       {thumbnail && (
         <>
           <img src={thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -95,7 +104,6 @@ export function DayCell({
         </>
       )}
 
-      {/* BADGE: Số lượng giao dịch */}
       {transactions.length > 1 && (
         <span className={clsx(
           "absolute top-1 right-1 z-50 text-[8px] font-black leading-none",
@@ -105,10 +113,7 @@ export function DayCell({
         </span>
       )}
 
-      {/* NỘI DUNG */}
       <div className="relative z-10 w-full h-full p-1 flex flex-col justify-between">
-        
-        {/* Số ngày */}
         <span
           className={clsx(
             "text-[11px] font-black self-start leading-none mt-0.5",
@@ -122,7 +127,6 @@ export function DayCell({
           {dayNumber}
         </span>
 
-        {/* Số tiền */}
         {hasTransactions && (
           <span
             className={clsx(

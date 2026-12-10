@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { toDateKey } from "@/lib/format";
 import { useWalletStore } from "@/lib/store/wallets";
-import { useTransactionStore } from "@/lib/store/transactions"; // ✅ Import store
+import { useTransactionStore } from "@/lib/store/transactions";
 import { Portal } from "@/components/ui/Portal";
 import type {
   Transaction,
   TransactionInput,
   TransactionType,
-  PaymentMethod,
 } from "@/lib/types";
 
 interface TransactionFormProps {
@@ -25,13 +24,6 @@ const TYPES: { value: TransactionType; label: string }[] = [
   { value: "expense", label: "Chi tiêu" },
   { value: "income", label: "Thu nhập" },
   { value: "transfer", label: "Chuyển khoản" },
-];
-
-const METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "cash", label: "Tiền mặt" },
-  { value: "bank", label: "Chuyển khoản" },
-  { value: "card", label: "Thẻ" },
-  { value: "ewallet", label: "Ví điện tử" },
 ];
 
 function nowTime(): string {
@@ -50,33 +42,32 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const wallets = useWalletStore((s) => s.wallets);
   const loadWallets = useWalletStore((s) => s.load);
-  
-  // ✅ Lấy danh sách danh mục động từ Store
+
   const categories = useTransactionStore((s) => s.categories);
 
   const modalRef = useRef<HTMLDivElement>(null);
 
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
-  // ✅ Đặt danh mục mặc định là danh mục đầu tiên trong store (phòng trường hợp mảng rỗng)
-  const [category, setCategory] = useState(categories[0]?.id || "an_uong"); 
-  const [date, setDate] = useState(initial?.date ?? defaultDate ?? toDateKey(new Date()));
+  const [category, setCategory] = useState(categories[0]?.id || "an_uong");
+  const [date, setDate] = useState(
+    initial?.date ?? defaultDate ?? toDateKey(new Date())
+  );
   const [time, setTime] = useState(nowTime());
   const [note, setNote] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("cash");
-  const [bank, setBank] = useState("");
   const [walletId, setWalletId] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Scroll modal lên đầu mỗi khi mở
+  // Tìm ví tiền mặt mặc định
+  const cashWalletId = wallets.find((w) => w.type === "cash")?.id ?? "";
+
   useEffect(() => {
     if (open && modalRef.current) {
       modalRef.current.scrollTop = 0;
     }
   }, [open]);
 
-  // Reset form khi mở/sửa
   useEffect(() => {
     if (!open) return;
     loadWallets();
@@ -87,22 +78,19 @@ export function TransactionForm({
       setDate(initial.date);
       setTime(initial.time);
       setNote(initial.note ?? "");
-      setMethod(initial.method);
-      setBank(initial.bank ?? "");
       setWalletId(initial.walletId ?? "");
     } else {
       setType("expense");
       setAmount("");
-      setCategory(categories[0]?.id || "an_uong"); // ✅ Reset về danh mục đầu tiên
+      setCategory(categories[0]?.id || "an_uong");
       setDate(defaultDate ?? toDateKey(new Date()));
       setTime(nowTime());
       setNote("");
-      setMethod("cash");
-      setBank("");
-      setWalletId("");
+      // Mặc định chọn ví tiền mặt
+      setWalletId(cashWalletId);
     }
     setError("");
-  }, [open, initial, defaultDate, loadWallets, categories]);
+  }, [open, initial, defaultDate, loadWallets, categories, cashWalletId]);
 
   if (!open) return null;
 
@@ -129,8 +117,8 @@ export function TransactionForm({
         date,
         time: time || nowTime(),
         note: note.trim() || undefined,
-        method,
-        bank: method === "bank" ? bank.trim() || undefined : undefined,
+        method: "cash", // Luôn là tiền mặt
+        bank: undefined,
         walletId: walletId || undefined,
         source: initial?.source ?? "manual",
         confidence: initial?.confidence,
@@ -230,7 +218,6 @@ export function TransactionForm({
                 onChange={(e) => setCategory(e.target.value)}
                 className={inputClass}
               >
-                {/* ✅ Render danh sách động từ Store */}
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -260,34 +247,6 @@ export function TransactionForm({
                 />
               </div>
             </div>
-
-            <div>
-              <label className={labelClass}>Phương thức</label>
-              <select
-                value={method}
-                onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-                className={inputClass}
-              >
-                {METHODS.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {method === "bank" && (
-              <div>
-                <label className={labelClass}>Ngân hàng</label>
-                <input
-                  type="text"
-                  value={bank}
-                  onChange={(e) => setBank(e.target.value)}
-                  placeholder="VCB, TCB, MB..."
-                  className={inputClass}
-                />
-              </div>
-            )}
 
             <div>
               <label className={labelClass}>Ví / Tài khoản</label>
