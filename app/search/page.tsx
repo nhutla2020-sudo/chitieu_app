@@ -3,8 +3,8 @@ import { PullToRefresh } from "@/components/ui/PullToRefresh";
 import { Camera, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTransactionStore } from "@/lib/store/transactions";
-import { formatVND, formatDateVN, toDateKey  } from "@/lib/format";
-import { DEFAULT_CATEGORIES, getCategoryName } from "@/lib/ocr/categoryMapper";
+import { formatVND, formatDateVN } from "@/lib/format";
+import { getCategoryName } from "@/lib/ocr/categoryMapper";
 import type { TransactionType } from "@/lib/types";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -12,6 +12,9 @@ export default function SearchPage() {
   const transactions = useTransactionStore((s) => s.transactions);
   const load = useTransactionStore((s) => s.load);
   const loading = useTransactionStore((s) => s.loading);
+  
+  // ✅ Lấy danh sách danh mục động từ Store
+  const categories = useTransactionStore((s) => s.categories);
 
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState<TransactionType | "all">("all");
@@ -29,13 +32,14 @@ export default function SearchPage() {
         if (categoryFilter !== "all" && t.category !== categoryFilter)
           return false;
         if (qLower) {
-          const haystack = `${t.note ?? ""} ${getCategoryName(t.category)} ${t.bank ?? ""}`.toLowerCase();
+          // ✅ Sửa lại để truyền categories vào hàm getCategoryName
+          const haystack = `${t.note ?? ""} ${getCategoryName(t.category, categories)} ${t.bank ?? ""}`.toLowerCase();
           if (!haystack.includes(qLower)) return false;
         }
         return true;
       })
       .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
-  }, [transactions, q, typeFilter, categoryFilter]);
+  }, [transactions, q, typeFilter, categoryFilter, categories]);
 
   if (loading) {
     return (
@@ -49,7 +53,6 @@ export default function SearchPage() {
     <PullToRefresh onRefresh={load}>
       <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 sm:px-6">
         <div className="mx-auto max-w-2xl pb-24">
-          {/* ✅ Sửa màu chữ tiêu đề rõ ràng */}
           <h1 className="mb-4 text-2xl font-bold text-teal-600 dark:text-teal-400">
             Tìm kiếm
           </h1>
@@ -81,8 +84,8 @@ export default function SearchPage() {
               className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-2 py-2 text-sm text-[hsl(var(--foreground))]"
             >
               <option value="all">Tất cả danh mục</option>
-              {/* ✅ Dùng DEFAULT_CATEGORIES thay vì CATEGORIES cũ */}
-              {DEFAULT_CATEGORIES.map((c) => (
+              {/* ✅ Dùng categories động thay vì DEFAULT_CATEGORIES */}
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -108,14 +111,13 @@ export default function SearchPage() {
                   className="flex items-center gap-2 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 transition-colors hover:bg-[hsl(var(--muted))]"
                 >
                   <div className="min-w-0 flex-1">
-                    {/* ✅ Sửa lỗi chữ đen bằng class text-[hsl(var(--foreground))] */}
                     <p className="truncate text-sm font-medium text-[hsl(var(--foreground))]">
                       {t.note || "(không ghi chú)"}
                     </p>
                     
-                    {/* ✅ Sửa lỗi chữ đen phần phụ + Dịch tên danh mục */}
                     <p className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))]">
-                      {formatDateVN(t.date)} · {t.time} · {getCategoryName(t.category)}
+                      {/* ✅ Truyền thêm categories vào hàm dịch tên */}
+                      {formatDateVN(t.date)} · {t.time} · {getCategoryName(t.category, categories)}
                       {t.source === "ocr" && (
                         <>
                           <span>·</span>
@@ -125,7 +127,6 @@ export default function SearchPage() {
                     </p>
                   </div>
                   
-                  {/* ✅ Sửa màu số tiền sáng hơn ở Dark mode */}
                   <span
                     className={[
                       "shrink-0 text-sm font-semibold",

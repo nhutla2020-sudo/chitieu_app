@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { toDateKey } from "@/lib/format";
-import { CATEGORIES } from "@/lib/ocr/categoryMapper";
 import { useWalletStore } from "@/lib/store/wallets";
+import { useTransactionStore } from "@/lib/store/transactions"; // ✅ Import store
 import { Portal } from "@/components/ui/Portal";
 import type {
   Transaction,
@@ -18,7 +18,7 @@ interface TransactionFormProps {
   onClose: () => void;
   onSave: (input: TransactionInput) => void | Promise<void>;
   initial?: Transaction | null;
-  defaultDate?: string;   // ✅ thêm dấu ?
+  defaultDate?: string;
 }
 
 const TYPES: { value: TransactionType; label: string }[] = [
@@ -50,13 +50,17 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const wallets = useWalletStore((s) => s.wallets);
   const loadWallets = useWalletStore((s) => s.load);
+  
+  // ✅ Lấy danh sách danh mục động từ Store
+  const categories = useTransactionStore((s) => s.categories);
 
   const modalRef = useRef<HTMLDivElement>(null);
 
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("an_uong");
-  const [date, setDate] = useState (initial?.date ?? defaultDate ?? toDateKey(new Date()));
+  // ✅ Đặt danh mục mặc định là danh mục đầu tiên trong store (phòng trường hợp mảng rỗng)
+  const [category, setCategory] = useState(categories[0]?.id || "an_uong"); 
+  const [date, setDate] = useState(initial?.date ?? defaultDate ?? toDateKey(new Date()));
   const [time, setTime] = useState(nowTime());
   const [note, setNote] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
@@ -89,15 +93,16 @@ export function TransactionForm({
     } else {
       setType("expense");
       setAmount("");
-      setCategory("an_uong");
-      setDate(defaultDate ?? toDateKey(new Date()));      setTime(nowTime());
+      setCategory(categories[0]?.id || "an_uong"); // ✅ Reset về danh mục đầu tiên
+      setDate(defaultDate ?? toDateKey(new Date()));
+      setTime(nowTime());
       setNote("");
       setMethod("cash");
       setBank("");
       setWalletId("");
     }
     setError("");
-  }, [open, initial, defaultDate, loadWallets]);
+  }, [open, initial, defaultDate, loadWallets, categories]);
 
   if (!open) return null;
 
@@ -160,168 +165,182 @@ export function TransactionForm({
 
   return (
     <Portal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
-    >
       <div
-        ref={modalRef}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-        style={{ scrollbarWidth: "thin" }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        onClick={onClose}
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-            {initial ? "Sửa giao dịch" : "Thêm giao dịch"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className={labelClass}>Loại</label>
-            <div className="grid grid-cols-3 gap-1">
-              {TYPES.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => setType(t.value)}
-                  className={[
-                    "rounded-md border px-2 py-1.5 text-xs font-medium transition",
-                    type === t.value
-                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-white"
-                      : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
-                  ].join(" ")}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClass}>Số tiền</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={amount}
-              onChange={handleAmountChange}
-              placeholder="0"
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-base font-semibold text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none"
-              required
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>Danh mục</label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={inputClass}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-            <div className="min-w-0 flex flex-col">
-              <label className={labelClass}>Ngày</label>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                // ✅ Thêm appearance-none, w-full, min-w-0 để không bị tràn
-                className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
-                required
-              />
-            </div>
-            <div className="min-w-0 flex flex-col">
-              <label className={labelClass}>Giờ</label>
-              <input
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                // ✅ Thêm appearance-none, w-full, min-w-0 để không bị tràn
-                className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
-              />
-            </div>
-          </div>
-
-          {method === "bank" && (
-            <div>
-              <label className={labelClass}>Ngân hàng</label>
-              <input
-                type="text"
-                value={bank}
-                onChange={(e) => setBank(e.target.value)}
-                placeholder="VCB, TCB, MB..."
-                className={inputClass}
-              />
-            </div>
-          )}
-
-          <div>
-            <label className={labelClass}>Ví / Tài khoản</label>
-            <select
-              value={walletId}
-              onChange={(e) => setWalletId(e.target.value)}
-              className={inputClass}
-            >
-              <option value="">-- Không chọn --</option>
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className={labelClass}>Ghi chú</label>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Ví dụ: Ăn trưa với khách"
-              rows={2}
-              className={inputClass}
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
-              {error}
-            </p>
-          )}
-
-          <div className="flex gap-2 pt-2">
+        <div
+          ref={modalRef}
+          className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl"
+          onClick={(e) => e.stopPropagation()}
+          style={{ scrollbarWidth: "thin" }}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
+              {initial ? "Sửa giao dịch" : "Thêm giao dịch"}
+            </h2>
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-            >
-              {saving ? "Đang lưu..." : "Lưu"}
+              <X size={18} />
             </button>
           </div>
-        </form>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+              <label className={labelClass}>Loại</label>
+              <div className="grid grid-cols-3 gap-1">
+                {TYPES.map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setType(t.value)}
+                    className={[
+                      "rounded-md border px-2 py-1.5 text-xs font-medium transition",
+                      type === t.value
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-white"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
+                    ].join(" ")}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClass}>Số tiền</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={amount}
+                onChange={handleAmountChange}
+                placeholder="0"
+                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-base font-semibold text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none"
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Danh mục</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={inputClass}
+              >
+                {/* ✅ Render danh sách động từ Store */}
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="min-w-0 flex flex-col">
+                <label className={labelClass}>Ngày</label>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
+                  required
+                />
+              </div>
+              <div className="min-w-0 flex flex-col">
+                <label className={labelClass}>Giờ</label>
+                <input
+                  type="time"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClass}>Phương thức</label>
+              <select
+                value={method}
+                onChange={(e) => setMethod(e.target.value as PaymentMethod)}
+                className={inputClass}
+              >
+                {METHODS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {method === "bank" && (
+              <div>
+                <label className={labelClass}>Ngân hàng</label>
+                <input
+                  type="text"
+                  value={bank}
+                  onChange={(e) => setBank(e.target.value)}
+                  placeholder="VCB, TCB, MB..."
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            <div>
+              <label className={labelClass}>Ví / Tài khoản</label>
+              <select
+                value={walletId}
+                onChange={(e) => setWalletId(e.target.value)}
+                className={inputClass}
+              >
+                <option value="">-- Không chọn --</option>
+                {wallets.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Ghi chú</label>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Ví dụ: Ăn trưa với khách"
+                rows={2}
+                className={inputClass}
+              />
+            </div>
+
+            {error && (
+              <p className="rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                {error}
+              </p>
+            )}
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="flex-1 rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? "Đang lưu..." : "Lưu"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
     </Portal>
   );
 }
