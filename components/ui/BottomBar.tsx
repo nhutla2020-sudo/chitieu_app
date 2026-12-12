@@ -18,8 +18,7 @@ export function BottomBar() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-safe pointer-events-none">
       
-      <nav className="relative w-full max-w-md mx-4 mb-5 rounded-[2.5rem] overflow-hidden pointer-events-auto
-                      /* ✅ Giữ nguyên hiệu ứng Kính của bạn */
+      <nav className="relative w-full max-w-md mx-4 mb-3 rounded-[2rem] overflow-hidden pointer-events-auto
                       bg-white/30 dark:bg-black/40
                       shadow-[0_8px_32px_rgba(0,0,0,0.15)] 
                       ring-1 ring-white/40 dark:ring-white/10
@@ -28,7 +27,7 @@ export function BottomBar() {
         {/* Lớp Highlight trên cùng */}
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/20" />
 
-        <div className="flex items-center justify-around px-2 py-2">
+        <div className="flex items-center justify-around px-2 py-1">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
@@ -37,24 +36,19 @@ export function BottomBar() {
               <Link
                 key={item.href}
                 href={item.href}
-                // ✅ Sửa: Bỏ flex-col, chỉ căn giữa icon
-                className="group relative flex items-center justify-center w-[64px] h-[64px] rounded-2xl transition-all duration-300"
+                className="group relative flex items-center justify-center w-[48px] h-[48px] rounded-xl transition-all duration-300"
               >
                 {/* Nút Active */}
                 {isActive && (
-                  <div className="absolute inset-0 rounded-2xl bg-white/20 dark:bg-white/10 shadow-sm ring-1 ring-white/30 transition-all" />
+                  <div className="absolute inset-0 rounded-xl bg-white/20 dark:bg-white/10 shadow-sm ring-1 ring-white/30 transition-all" />
                 )}
 
-                {/* ✅ Sửa: Chỉ giữ lại Icon, tăng size lên 30 */}
                 <div className={clsx(
                   "relative z-10 flex items-center justify-center transition-transform duration-300",
                   isActive ? "text-teal-600 dark:text-teal-400 scale-110" : "text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
                 )}>
                   <Icon size={25} strokeWidth={isActive ? 2.5 : 2} />
                 </div>
-
-                {/* ❌ Đã xóa đoạn <span>{item.label}</span> ở đây */}
-                
               </Link>
             );
           })}
