@@ -335,60 +335,63 @@ export default function StatsPage() {
           {/* ✅ PHẦN MỚI THÊM VÀO (Giao diện)           */}
           {/* ========================================== */}
 
-                    {/* Biểu đồ so sánh tháng này và tháng trước */}
-          <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
-                <TrendingUp size={16} className="text-teal-500" /> So sánh chi tiêu
-              </h3>
-              <span className="text-[10px] text-[hsl(var(--muted-foreground))]">Tháng này vs Tháng trước</span>
-            </div>
-            
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={compareData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                  
-                  {/* Trục X: Hiển thị ngày, ẩn các vạch kẻ */}
-                  <XAxis 
-                    dataKey="day" 
-                    tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    interval={4} // ✅ Chỉ hiện ngày 1, 5, 10, 15... cho đỡ rối
-                  />
-                  
-                  {/* ✅ Ẩn trục Y, chỉ hiện khi chạm vào cột */}
-                  <YAxis hide={true} />
-                  
-                  <Tooltip
-                    formatter={(v: number) => formatVND(v)}
-                    labelFormatter={(label) => `Ngày ${label}`}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12, color: "hsl(var(--foreground))", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
-                    cursor={{ fill: 'hsl(var(--muted))', opacity: 0.4 }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} iconType="circle" iconSize={8} />
-                  
-                  {/* Cột Thu nhập: Xanh ngọc */}
-                  <Bar dataKey="Thu nhập" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={16} />
-                  
-                  {/* Cột Chi tiêu: Đỏ san hô */}
-                  <Bar dataKey="Chi tiêu" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={16} />
-                  
-                  {/* Đường Chi tháng trước: Xám đứt nét */}
-                  <Line 
-                    type="monotone" 
-                    dataKey="Chi tháng trước" 
-                    stroke="#94a3b8" 
-                    strokeWidth={2} 
-                    strokeDasharray="4 4" 
-                    dot={false}
-                    activeDot={{ r: 4 }} 
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+           {/* Biểu đồ so sánh chi tiêu tháng này và tháng trước */}
+<div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
+  <div className="mb-4 flex items-center justify-between">
+    <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
+      <TrendingUp size={16} className="text-teal-500" /> So sánh chi tiêu
+    </h3>
+    <span className="text-[10px] text-[hsl(var(--muted-foreground))]">Tháng này vs Tháng trước</span>
+  </div>
+
+  <div className="h-64 w-full">
+    <ResponsiveContainer width="100%" height="100%">
+      <ComposedChart data={compareData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+
+        <XAxis
+          dataKey="day"
+          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+          tickLine={false}
+          axisLine={false}
+          interval={4}
+        />
+
+        <YAxis hide={true} />
+
+        <Tooltip
+          formatter={(v: number) => formatVND(v)}
+          labelFormatter={(label) => `Ngày ${label}`}
+          contentStyle={{
+            background: "hsl(var(--card))",
+            border: "1px solid hsl(var(--border))",
+            borderRadius: 12,
+            color: "hsl(var(--foreground))",
+            fontSize: 12,
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+          }}
+          cursor={{ fill: "hsl(var(--muted))", opacity: 0.4 }}
+        />
+        <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} iconType="circle" iconSize={8} />
+
+        {/* Chỉ còn cột Chi tiêu tháng này */}
+        <Bar dataKey="Chi tiêu" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={16} />
+
+        {/* Đường Chi tháng trước: mảnh, đứt nét */}
+        <Line
+          type="monotone"
+          dataKey="Chi tháng trước"
+          stroke="#94a3b8"
+          strokeWidth={1}
+          strokeDasharray="2 3"
+          dot={false}
+          activeDot={{ r: 3 }}
+          connectNulls
+        />
+      </ComposedChart>
+    </ResponsiveContainer>
+  </div>
+</div>
 
           {/* Thống kê theo ví */}
           <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
