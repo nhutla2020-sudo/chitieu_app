@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { BottomBar } from "@/components/ui/BottomBar";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -54,6 +55,7 @@ export default function RootLayout({
           <BottomBar />
           
           <Toaster position="top-center" richColors closeButton />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
