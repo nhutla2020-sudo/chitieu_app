@@ -4,7 +4,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       className={
-        "animate-pulse rounded-md bg-[hsl(var(--muted))] " + className
+        "animate-pulse rounded-xl bg-[hsl(var(--muted))] " + className
       }
     />
   );
@@ -12,7 +12,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function CalendarSkeleton() {
   return (
-    <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+    <div className="rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <Skeleton className="h-8 w-8 rounded-full" />
         <Skeleton className="h-5 w-32" />
@@ -34,7 +34,7 @@ export function CalendarSkeleton() {
 
 export function CardSkeleton() {
   return (
-    <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+    <div className="rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
       <Skeleton className="mb-2 h-4 w-24" />
       <Skeleton className="mb-2 h-8 w-40" />
       <Skeleton className="h-2 w-full" />

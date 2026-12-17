@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Moon, Sun, Trash2, Pencil, Copy, ClipboardPaste, X, Check } from "lucide-react";
+import { Moon, Sun, Trash2, Pencil, Copy, ClipboardPaste, X, Check, Download, Upload, FileSpreadsheet } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useTransactionStore } from "@/lib/store/transactions";
@@ -12,6 +12,8 @@ import { WalletForm } from "@/components/wallet/WalletForm";
 import * as db from "@/lib/db";
 import type { Transaction, Wallet } from "@/lib/types";
 import { CategoryManager } from "@/components/settings/CategoryManager";
+import { useLoanStore } from "@/lib/store/loans";
+import { useMonthlyBillStore } from "@/lib/store/monthlyBills";
 
 export default function SettingsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -24,6 +26,11 @@ export default function SettingsPage() {
 
   const budgets = useBudgetStore((s) => s.budgets); // ✅ Lấy ngân sách
   const loadBudgets = useBudgetStore((s) => s.load); // ✅ Lấy hàm load ngân sách
+
+  const loans = useLoanStore((s) => s.loans);
+  const loadLoans = useLoanStore((s) => s.load);
+  const monthlyBills = useMonthlyBillStore((s) => s.bills);
+  const loadMonthlyBills = useMonthlyBillStore((s) => s.load);
 
   const { theme, setTheme } = useTheme();
 
@@ -47,7 +54,9 @@ export default function SettingsPage() {
     load();
     loadWallets();
     loadBudgets(); // ✅ Load ngân sách
-  }, [load, loadWallets, loadBudgets]);
+    loadLoans();
+    loadMonthlyBills();
+  }, [load, loadWallets, loadBudgets, loadLoans, loadMonthlyBills]);
 
     // ==========================================
   // 1. XUẤT MÃ CODE (Chuẩn UTF-8 mới)
@@ -57,6 +66,8 @@ export default function SettingsPage() {
       transactions,
       wallets,
       budgets,
+      loans,
+      monthlyBills,
       categories,
       version: 1,
       exportedAt: new Date().toISOString()
@@ -101,6 +112,14 @@ export default function SettingsPage() {
         useBudgetStore.setState({ budgets: data.budgets });
       }
 
+      const restoredLoans = Array.isArray(data.loans) ? data.loans : [];
+      await db.saveAllLoans(restoredLoans);
+      useLoanStore.setState({ loans: restoredLoans });
+
+      const restoredBills = Array.isArray(data.monthlyBills) ? data.monthlyBills : [];
+      await db.saveAllMonthlyBills(restoredBills);
+      useMonthlyBillStore.setState({ bills: restoredBills });
+
       // 4. Lưu Danh mục
       if (data.categories && Array.isArray(data.categories)) {
         useTransactionStore.setState({ categories: data.categories });
@@ -110,6 +129,8 @@ export default function SettingsPage() {
       await load();
       await loadWallets();
       await loadBudgets();
+      await loadLoans();
+      await loadMonthlyBills();
 
       toast.success(`Đã khôi phục toàn bộ dữ liệu thành công!`);
       setCodeModalOpen(false);
@@ -139,7 +160,7 @@ export default function SettingsPage() {
   }
 
     async function handleClearAll() {
-    if (!confirm("Xóa TOÀN BỘ dữ liệu (Giao dịch, Ví, Ngân sách, Danh mục)? Không hoàn tác được.")) return;
+    if (!confirm("Xóa TOÀN BỘ dữ liệu (Giao dịch, Ví, Ngân sách, Khoản mượn, Hóa đơn và Danh mục)? Không hoàn tác được.")) return;
     if (!confirm("Chắc chắn chưa? Bấm OK để xóa sạch mọi thứ.")) return;
 
     try {
@@ -154,6 +175,11 @@ export default function SettingsPage() {
       await db.saveAllBudgets([]); // Xóa trong Database
       useBudgetStore.setState({ budgets: [] }); // Xóa trong bộ nhớ (Zustand)
 
+      await db.saveAllLoans([]);
+      useLoanStore.setState({ loans: [] });
+      await db.saveAllMonthlyBills([]);
+      useMonthlyBillStore.setState({ bills: [] });
+
       // 4. Reset lại danh mục về mặc định (nếu cần)
       // useTransactionStore.getState().resetCategories();
 
@@ -161,6 +187,8 @@ export default function SettingsPage() {
       await load();
       await loadWallets();
       await loadBudgets();
+      await loadLoans();
+      await loadMonthlyBills();
 
       toast.success("Đã xóa sạch toàn bộ dữ liệu!");
     } catch (error) {
@@ -172,12 +200,12 @@ export default function SettingsPage() {
   return (
     <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 sm:px-6">
       <div className="mx-auto max-w-2xl space-y-4 pb-24">
-        <h1 className="mb-4 text-2xl font-bold text-teal-600 dark:text-teal-400">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight text-[hsl(var(--foreground))]">
           Cài đặt
         </h1>
 
         {/* Giao diện */}
-        <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <section className="surface-card p-4 sm:p-5">
           <h2 className="mb-3 text-sm font-semibold text-[hsl(var(--foreground))]">
             Giao diện
           </h2>
@@ -198,18 +226,18 @@ export default function SettingsPage() {
               role="switch"
               aria-checked={theme === "dark"}
               className={[
-                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors",
                 theme === "dark"
-                  ? "bg-teal-500"
+                  ? "bg-emerald-600"
                   : "bg-[hsl(var(--muted-foreground))]/40",
               ].join(" ")}
             >
               <span
                 className={[
-                  "inline-block h-5 w-5 transform rounded-full transition-transform",
+                  "inline-block h-6 w-6 transform rounded-full transition-transform",
                   "bg-white shadow-md ring-1 ring-black/10",
                   "dark:ring-white/20",
-                  theme === "dark" ? "translate-x-[22px]" : "translate-x-[2px]",
+                  theme === "dark" ? "translate-x-[24px]" : "translate-x-[2px]",
                 ].join(" ")}
               />
             </button>
@@ -220,7 +248,7 @@ export default function SettingsPage() {
         </section>
 
         {/* Ví */}
-        <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <section className="surface-card p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">
               Ví / Tài khoản
@@ -231,12 +259,12 @@ export default function SettingsPage() {
                 setEditingWallet(null);
                 setWalletFormOpen(true);
               }}
-              className="rounded-md bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:opacity-90"
+              className="soft-press min-h-11 rounded-xl bg-[hsl(var(--primary))] px-3 text-sm font-semibold text-white shadow-sm hover:brightness-110"
             >
               + Thêm ví
             </button>
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {wallets.map((w) => (
               <div key={w.id} className="flex items-center gap-1">
                 <div className="min-w-0 flex-1">
@@ -272,12 +300,12 @@ export default function SettingsPage() {
         </section>
 
         {/* DANH MỤC */}
-        <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <section className="surface-card p-4 sm:p-5">
           <CategoryManager />
         </section>
 
         {/* Dữ liệu */}
-        <section className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <section className="surface-card p-4 sm:p-5">
           <h2 className="mb-3 text-sm font-semibold text-[hsl(var(--foreground))]">
             Dữ liệu
           </h2>
@@ -291,9 +319,9 @@ export default function SettingsPage() {
                 setCodeModalOpen(true);
               }}
               type="button"
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              📦 Xuất mã Code (Sao lưu toàn bộ)
+              <><Download size={17} className="text-[hsl(var(--primary))]" /> Xuất mã Code (Sao lưu toàn bộ)</>
             </button>
             <button
               onClick={() => {
@@ -301,22 +329,22 @@ export default function SettingsPage() {
                 setCodeModalOpen(true);
               }}
               type="button"
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              📥 Nhập mã Code (Khôi phục toàn bộ)
+              <><Upload size={17} className="text-[hsl(var(--primary))]" /> Nhập mã Code (Khôi phục toàn bộ)</>
             </button>
             
             <button
               onClick={exportCSV}
               type="button"
-              className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              📄 Xuất CSV (Excel)
+              <><FileSpreadsheet size={17} className="text-[hsl(var(--primary))]" /> Xuất CSV (Excel)</>
             </button>
             <button
               onClick={handleClearAll}
               type="button"
-              className="w-full rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium !text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:!text-red-300 dark:hover:bg-red-950/60"
+              className="soft-press min-h-12 w-full rounded-xl border border-red-300 bg-red-50 px-3 text-sm font-semibold !text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:!text-red-300 dark:hover:bg-red-950/60"
             >
               <span className="flex items-center justify-center gap-1">
                 <Trash2 size={14} /> Xóa toàn bộ dữ liệu

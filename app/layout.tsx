@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#173d72",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -44,7 +44,7 @@ export default function RootLayout({
   return (
     <html lang="vi" suppressHydrationWarning>
       {/* ✅ Thêm pb-24 trực tiếp vào body để chừa chỗ cho BottomBar, bỏ thẻ div bọc ngoài */}
-      <body className={`${inter.className} antialiased pb-24`}>
+      <body className={`${inter.className} antialiased pb-24 selection:bg-emerald-200/80 selection:text-slate-900 dark:selection:bg-emerald-800 dark:selection:text-white`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           
           {/* Nội dung hiển thị trực tiếp, không bị bọc bởi div relative nữa */}

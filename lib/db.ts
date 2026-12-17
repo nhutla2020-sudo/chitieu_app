@@ -1,10 +1,13 @@
 import { get, set, del, keys, clear } from "idb-keyval";
-import type { Transaction } from "./types";
+import type { LoanRecord, MonthlyBill, Transaction, Wallet } from "./types";
+import * as walletStorage from "./wallets";
 
 const TX_KEY = "transactions";
 const IMG_PREFIX = "img_";
 const WALLET_KEY = "wallets";
 const BUDGET_KEY = "budgets";
+const LOAN_KEY = "loans";
+const MONTHLY_BILL_KEY = "monthly-bills";
 
 // ================== GIAO DỊCH ==================
 export async function getAllTransactions(): Promise<Transaction[]> {
@@ -61,13 +64,12 @@ export async function deleteTransaction(id: string): Promise<void> {
 }
 
 // ================== VÍ ==================
-export async function saveAllWallets(wallets: any[]): Promise<void> {
-  await set(WALLET_KEY, wallets);
+export async function saveAllWallets(wallets: Wallet[]): Promise<void> {
+  await walletStorage.saveAllWallets(wallets);
 }
 
-export async function getAllWallets(): Promise<any[]> {
-  const data = await get<any[]>(WALLET_KEY);
-  return data ?? [];
+export async function getAllWallets(): Promise<Wallet[]> {
+  return walletStorage.getAllWallets();
 }
 
 // ================== NGÂN SÁCH ==================
@@ -78,6 +80,24 @@ export async function saveAllBudgets(budgets: any[]): Promise<void> {
 export async function getAllBudgets(): Promise<any[]> {
   const data = await get<any[]>(BUDGET_KEY);
   return data ?? [];
+}
+
+// ================== KHOẢN MƯỢN ==================
+export async function getAllLoans(): Promise<LoanRecord[]> {
+  return (await get<LoanRecord[]>(LOAN_KEY)) ?? [];
+}
+
+export async function saveAllLoans(loans: LoanRecord[]): Promise<void> {
+  await set(LOAN_KEY, loans);
+}
+
+// ================== HÓA ĐƠN HÀNG THÁNG ==================
+export async function getAllMonthlyBills(): Promise<MonthlyBill[]> {
+  return (await get<MonthlyBill[]>(MONTHLY_BILL_KEY)) ?? [];
+}
+
+export async function saveAllMonthlyBills(bills: MonthlyBill[]): Promise<void> {
+  await set(MONTHLY_BILL_KEY, bills);
 }
 
 // ================== ẢNH (OCR) ==================
@@ -100,6 +120,8 @@ export async function clearAll(): Promise<void> {
   await clearAllTransactions();
   await del(WALLET_KEY);
   await del(BUDGET_KEY);
+  await del(LOAN_KEY);
+  await del(MONTHLY_BILL_KEY);
 }
 
 export async function clearAllTransactions(): Promise<void> {

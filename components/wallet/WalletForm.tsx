@@ -107,13 +107,13 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
   }
 
   const inputClass =
-    "w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
+    "w-full min-h-12 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 py-3 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-4 focus:ring-[hsl(var(--primary))]/10";
 
   return (
     <Portal>
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 shadow-xl"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border border-b-0 border-[hsl(var(--border))] bg-[hsl(var(--card))] p-5 text-[hsl(var(--foreground))] shadow-[0_-18px_60px_rgba(5,18,40,0.28)] sm:rounded-[28px] sm:border-b sm:shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
@@ -123,7 +123,8 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
+            aria-label="Đóng"
+            className="soft-press flex h-11 w-11 items-center justify-center rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
           >
             <X size={18} />
           </button>
@@ -131,7 +132,7 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Preview */}
-          <div className="flex items-center gap-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/40 p-3">
+          <div className="surface-card flex items-center gap-3 rounded-2xl p-3">
             <span
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl"
               style={{ backgroundColor: color + "25", color }}
@@ -168,14 +169,14 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
             <label className="mb-1 block text-xs font-medium text-[hsl(var(--muted-foreground))]">
               Loại ví
             </label>
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-2">
               {TYPES.map((t) => (
                 <button
                   key={t.value}
                   type="button"
                   onClick={() => handleTypeChange(t.value)}
                   className={[
-                    "flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium transition",
+                    "soft-press flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition",
                     type === t.value
                       ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]"
                       : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
@@ -199,7 +200,7 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
                   type="button"
                   onClick={() => setIcon(i)}
                   className={[
-                    "flex h-10 w-10 items-center justify-center rounded-md border text-lg transition",
+                    "soft-press flex h-11 w-11 items-center justify-center rounded-xl border text-lg transition",
                     icon === i
                       ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10"
                       : "border-[hsl(var(--border))] bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted))]",
@@ -267,14 +268,14 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              className="soft-press min-h-12 flex-1 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-semibold text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="gradient-primary soft-press min-h-12 flex-1 rounded-xl px-3 py-2 text-sm font-bold text-white shadow-lg shadow-blue-950/10 hover:opacity-95 disabled:opacity-50"
             >
               {saving ? "Đang lưu..." : "Lưu"}
             </button>

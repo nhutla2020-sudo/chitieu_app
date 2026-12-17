@@ -37,7 +37,7 @@ export function DayDetailPanel({
   }, [transactions]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
           Chi tiết ngày {formatDateVN(date)}
@@ -45,16 +45,16 @@ export function DayDetailPanel({
       </div>
 
       {/* Bảng tổng hợp Thu / Chi / Dư */}
-      <div className="grid grid-cols-3 gap-1 text-xs">
-        <div className="rounded-md bg-green-50 p-2 !text-green-700 dark:bg-green-950/40 dark:!text-green-400">
+      <div className="grid grid-cols-3 gap-2 text-xs">
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/80 p-3 !text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/35 dark:!text-emerald-200">
           <p className="font-medium">Thu</p>
           <p className="font-semibold">+{formatVND(totals.income)}</p>
         </div>
-        <div className="rounded-md bg-red-50 p-2 !text-red-700 dark:bg-red-950/40 dark:!text-red-400">
+        <div className="rounded-2xl border border-rose-100 bg-rose-50/80 p-3 !text-rose-800 dark:border-rose-900 dark:bg-rose-950/35 dark:!text-rose-200">
           <p className="font-medium">Chi</p>
           <p className="font-semibold">-{formatVND(totals.expense)}</p>
         </div>
-        <div className="rounded-md bg-[hsl(var(--muted))] p-2 text-[hsl(var(--foreground))]">
+        <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-3 text-[hsl(var(--foreground))]">
           <p className="font-medium">Dư</p>
           <p
             className={[
@@ -76,11 +76,11 @@ export function DayDetailPanel({
           description="Bấm nút + để thêm giao dịch đầu tiên trong ngày"
         />
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {sorted.map((t) => (
             <li
               key={t.id}
-              className="group flex items-center gap-2 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 transition-colors hover:bg-[hsl(var(--muted))]"
+              className="group flex items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-[0_8px_22px_-20px_rgba(15,35,65,0.45)] transition-colors hover:bg-[hsl(var(--muted))]"
             >
               <button
                 type="button"
@@ -124,7 +124,7 @@ export function DayDetailPanel({
                 onClick={() => {
                   if (confirm("Xóa giao dịch này?")) onDelete(t.id);
                 }}
-                className="shrink-0 rounded p-1 text-xs text-red-500 opacity-0 transition hover:bg-red-50 dark:hover:bg-red-950/50 group-hover:opacity-100"
+                className="soft-press flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-rose-600 transition hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/50"
                 aria-label="Xóa"
               >
                 <Trash2 size={14} />

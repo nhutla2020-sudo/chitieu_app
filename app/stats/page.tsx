@@ -14,10 +14,9 @@ import { useWalletStore } from "@/lib/store/wallets"; // ✅ Thêm import ví
 import { formatVND, formatDateVN } from "@/lib/format"; // ✅ Thêm formatDateVN
 import { getCategoryName } from "@/lib/ocr/categoryMapper"; // ✅ Thêm getCategoryName
 import { EmptyState } from "@/components/ui/EmptyState";
+import { TransactionSearch } from "@/components/transaction/TransactionSearch";
 
-const COLORS = [
-  "#0d9488", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#f97316"
-];
+const COLORS = ["#176b87", "#22886b", "#c08736", "#bf5364", "#5c6fc2", "#8b65a5", "#3476a8", "#77934a", "#c16b42"];
 
 export default function StatsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -184,23 +183,31 @@ export default function StatsPage() {
 
   return (
     <PullToRefresh onRefresh={async () => { await load(); await loadWallets(); }}>
-      <main className="min-h-screen bg-[hsl(var(--background))] px-3 py-4 pb-24">
+      <main className="min-h-screen bg-transparent px-3 py-5 pb-28 sm:px-5">
         <div className="mx-auto max-w-2xl space-y-4">
           
-          <h1 className="text-2xl font-bold text-teal-600 dark:text-teal-400">Thống kê</h1>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">Tổng quan tài chính</p>
+              <h1 className="mt-1 text-3xl font-bold tracking-tight text-[hsl(var(--foreground))]">Thống kê</h1>
+            </div>
+            <TransactionSearch transactions={transactions} categories={categories} />
+          </div>
 
           {/* Header chọn tháng */}
-          <div className="flex items-center justify-between rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 shadow-sm">
+          <div className="surface-card flex items-center justify-between p-2">
             <button
               onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              aria-label="Tháng trước"
+              className="soft-press flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
               <ChevronLeft size={18} />
             </button>
             <h2 className="text-base font-semibold text-[hsl(var(--foreground))]">{monthLabel}</h2>
             <button
               onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+              aria-label="Tháng sau"
+              className="soft-press flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
               <ChevronRight size={18} />
             </button>
@@ -208,15 +215,15 @@ export default function StatsPage() {
 
           {/* 3 ô tổng quan */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm flex flex-col items-center justify-center">
+            <div className="surface-card flex flex-col items-center justify-center p-3">
               <p className="text-[10px] font-medium text-[hsl(var(--muted-foreground))] uppercase">Thu nhập</p>
               <p className="text-sm font-bold text-green-600 dark:text-green-400 mt-1">+{formatVND(income)}</p>
             </div>
-            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm flex flex-col items-center justify-center">
+            <div className="surface-card flex flex-col items-center justify-center p-3">
               <p className="text-[10px] font-medium text-[hsl(var(--muted-foreground))] uppercase">Chi tiêu</p>
               <p className="text-sm font-bold text-red-600 dark:text-red-400 mt-1">-{formatVND(expense)}</p>
             </div>
-            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm flex flex-col items-center justify-center">
+            <div className="surface-card flex flex-col items-center justify-center p-3">
               <p className="text-[10px] font-medium text-[hsl(var(--muted-foreground))] uppercase">Số dư</p>
               <p className={`text-sm font-bold mt-1 ${balance >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
                 {balance >= 0 ? "+" : ""}{formatVND(balance)}
@@ -228,7 +235,7 @@ export default function StatsPage() {
           {/* Thống kê nhanh */}
           {expense > 0 && (
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm flex items-center gap-3">
+              <div className="surface-card flex items-center gap-3 p-4">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
                   <Activity size={16} />
                 </div>
@@ -237,7 +244,7 @@ export default function StatsPage() {
                   <p className="text-sm font-bold text-[hsl(var(--foreground))]">{formatVND(stats.avgPerDay)}</p>
                 </div>
               </div>
-              <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm flex items-center gap-3">
+              <div className="surface-card flex items-center gap-3 p-4">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400">
                   <CalendarDays size={16} />
                 </div>
@@ -250,7 +257,7 @@ export default function StatsPage() {
           )}
 
 {/* Top 5 giao dịch */}
-          <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
               <Trophy size={16} className="text-yellow-500" /> Top 5 giao dịch lớn nhất
             </h3>
@@ -259,7 +266,7 @@ export default function StatsPage() {
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">Chưa có giao dịch nào.</p>
               )}
               {topTransactions.map((t, index) => (
-                <div key={t.id} className="flex items-center justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-2.5">
+                <div key={t.id} className="flex items-center justify-between rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/65 p-3">
                   <div className="flex items-center gap-3">
                     <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-slate-400' : index === 2 ? 'bg-amber-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
                       {index + 1}
@@ -336,7 +343,7 @@ export default function StatsPage() {
           {/* ========================================== */}
 
            {/* Biểu đồ so sánh chi tiêu tháng này và tháng trước */}
-<div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
+<div className="surface-card p-4 sm:p-5">
   <div className="mb-4 flex items-center justify-between">
     <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
       <TrendingUp size={16} className="text-teal-500" /> So sánh chi tiêu
@@ -394,7 +401,7 @@ export default function StatsPage() {
 </div>
 
           {/* Thống kê theo ví */}
-          <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
+          <div className="surface-card p-4 sm:p-5">
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
               <Wallet size={16} className="text-orange-500" /> Thống kê theo Ví
             </h3>
@@ -403,7 +410,7 @@ export default function StatsPage() {
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">Chưa có ví nào.</p>
               )}
               {walletStats.map((w) => (
-                <div key={w.id} className="flex items-center justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-2.5">
+                <div key={w.id} className="flex items-center justify-between rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/65 p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400">
                       <Wallet size={16} />

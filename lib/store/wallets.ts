@@ -19,8 +19,15 @@ export const useWalletStore = create<WalletStore>((set) => ({
 
   load: async () => {
     set({ loading: true });
-    const list = await walletsDb.ensureDefaultWallets();
-    set({ wallets: list, loading: false });
+    try {
+      const list = await walletsDb.ensureDefaultWallets();
+      set({ wallets: list });
+    } catch (error) {
+      // Keep the last successfully loaded wallet list if IndexedDB is unavailable.
+      console.error("Could not load wallets", error);
+    } finally {
+      set({ loading: false });
+    }
   },
 
   add: async (input) => {

@@ -1,16 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  BriefcaseBusiness,
+  CalendarDays,
+  CarFront,
+  ChevronDown,
+  CreditCard,
+  Delete,
+  Ellipsis,
+  Gamepad2,
+  Gift,
+  HeartPulse,
+  House,
+  Receipt,
+  ShoppingBag,
+  ShoppingBasket,
+  StickyNote,
+  TrendingUp,
+  Utensils,
+  Wallet,
+} from "lucide-react";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { CategoryManager } from "@/components/settings/CategoryManager";
 import { toDateKey } from "@/lib/format";
 import { useWalletStore } from "@/lib/store/wallets";
 import { useTransactionStore } from "@/lib/store/transactions";
-import { Portal } from "@/components/ui/Portal";
-import type {
-  Transaction,
-  TransactionInput,
-  TransactionType,
-} from "@/lib/types";
+import type { PaymentMethod, Transaction, TransactionInput, TransactionType, Wallet as WalletRecord } from "@/lib/types";
+import type { Category } from "@/lib/ocr/categoryMapper";
 
 interface TransactionFormProps {
   open: boolean;
@@ -20,286 +37,391 @@ interface TransactionFormProps {
   defaultDate?: string;
 }
 
-const TYPES: { value: TransactionType; label: string }[] = [
-  { value: "expense", label: "Chi tiêu" },
-  { value: "income", label: "Thu nhập" },
-  { value: "transfer", label: "Chuyển khoản" },
-];
+const EXPENSE_IDS = new Set([
+  "an_uong", "nha_o", "di_chuyen", "mua_sam", "giai_tri", "suc_khoe", "hoa_don", "chi_khac",
+]);
+const INCOME_IDS = new Set(["luong", "thuong", "dau_tu", "ban_hang", "hoan_tien", "thu_khac"]);
+
+const CATEGORY_ICONS: Record<string, typeof Utensils> = {
+  an_uong: Utensils,
+  nha_o: House,
+  di_chuyen: CarFront,
+  mua_sam: ShoppingBag,
+  giai_tri: Gamepad2,
+  suc_khoe: HeartPulse,
+  hoa_don: Receipt,
+  chi_khac: Ellipsis,
+  luong: BriefcaseBusiness,
+  thuong: Gift,
+  dau_tu: TrendingUp,
+  ban_hang: ShoppingBasket,
+  hoan_tien: CreditCard,
+  thu_khac: Ellipsis,
+};
+
+const KEYPAD = ["1", "2", "3", "÷", "4", "5", "6", "×", "7", "8", "9", "−", "000", "0", "delete", "+"];
 
 function nowTime(): string {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(
-    d.getMinutes()
-  ).padStart(2, "0")}`;
+  const date = new Date();
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-export function TransactionForm({
-  open,
-  onClose,
-  onSave,
-  initial,
-  defaultDate,
-}: TransactionFormProps) {
-  const wallets = useWalletStore((s) => s.wallets);
-  const loadWallets = useWalletStore((s) => s.load);
+function getMethodForWallet(wallet?: WalletRecord): PaymentMethod {
+  if (wallet?.type === "cash") return "cash";
+  if (wallet?.type === "credit") return "card";
+  if (wallet?.type === "bank") return "bank";
+  if (wallet?.type === "ewallet") return "ewallet";
+  return "cash";
+}
 
-  const categories = useTransactionStore((s) => s.categories);
+function parseExpression(source: string): number | null {
+  const expression = source.replace(/\s/g, "").replace(/[×x]/gi, "*").replace(/[÷]/g, "/").replace(/[−]/g, "-");
+  if (!expression || !/^[\d.+*/-]+$/.test(expression)) return null;
+  let index = 0;
 
-  const modalRef = useRef<HTMLDivElement>(null);
+  const parseNumber = (): number => {
+    let sign = 1;
+    if (expression[index] === "+" || expression[index] === "-") {
+      if (expression[index] === "-") sign = -1;
+      index += 1;
+    }
+    const start = index;
+    while (index < expression.length && /[\d.]/.test(expression[index])) index += 1;
+    const token = expression.slice(start, index);
+    if (!token || (token.match(/\./g) ?? []).length > 1) throw new Error("Invalid number");
+    return sign * Number(token);
+  };
 
-  const [type, setType] = useState<TransactionType>("expense");
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState(categories[0]?.id || "an_uong");
-  const [date, setDate] = useState(
-    initial?.date ?? defaultDate ?? toDateKey(new Date())
+  const parseTerm = (): number => {
+    let value = parseNumber();
+    while (expression[index] === "*" || expression[index] === "/") {
+      const operator = expression[index++];
+      const next = parseNumber();
+      if (operator === "/" && next === 0) throw new Error("Division by zero");
+      value = operator === "*" ? value * next : value / next;
+    }
+    return value;
+  };
+
+  try {
+    let value = parseTerm();
+    while (index < expression.length) {
+      const operator = expression[index++];
+      if (operator !== "+" && operator !== "-") return null;
+      const next = parseTerm();
+      value = operator === "+" ? value + next : value - next;
+    }
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function availableCategories(categories: Category[], type: TransactionType): Category[] {
+  if (type === "transfer") return categories.filter((category) => category.id === "chuyen_khoan");
+  const known = new Set([...EXPENSE_IDS, ...INCOME_IDS, "chuyen_khoan"]);
+  return categories.filter((category) =>
+    type === "expense"
+      ? EXPENSE_IDS.has(category.id) || !known.has(category.id)
+      : INCOME_IDS.has(category.id) || !known.has(category.id)
   );
-  const [time, setTime] = useState(nowTime());
+}
+
+export function TransactionForm({ open, onClose, onSave, initial, defaultDate }: TransactionFormProps) {
+  const wallets = useWalletStore((state) => state.wallets);
+  const loadWallets = useWalletStore((state) => state.load);
+  const categories = useTransactionStore((state) => state.categories);
+  const [type, setType] = useState<TransactionType>("expense");
+  const [expression, setExpression] = useState("");
+  const [category, setCategory] = useState("an_uong");
+  const [date, setDate] = useState(defaultDate ?? toDateKey(new Date()));
   const [note, setNote] = useState("");
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [walletId, setWalletId] = useState("");
+  const [walletTouched, setWalletTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Tìm ví tiền mặt mặc định
-  const cashWalletId = wallets.find((w) => w.type === "cash")?.id ?? "";
-
-  useEffect(() => {
-    if (open && modalRef.current) {
-      modalRef.current.scrollTop = 0;
-    }
-  }, [open]);
+  const cashWalletId = wallets.find((wallet) => wallet.type === "cash")?.id ?? "";
+  const currentCategories = useMemo(() => availableCategories(categories, type), [categories, type]);
+  const total = parseExpression(expression);
 
   useEffect(() => {
     if (!open) return;
     loadWallets();
-    if (initial) {
-      setType(initial.type);
-      setAmount(String(initial.amount));
-      setCategory(initial.category);
-      setDate(initial.date);
-      setTime(initial.time);
-      setNote(initial.note ?? "");
-      setWalletId(initial.walletId ?? "");
-    } else {
-      setType("expense");
-      setAmount("");
-      setCategory(categories[0]?.id || "an_uong");
-      setDate(defaultDate ?? toDateKey(new Date()));
-      setTime(nowTime());
-      setNote("");
-      // Mặc định chọn ví tiền mặt
+    setType(initial?.type ?? "expense");
+    setExpression(initial ? String(initial.amount) : "");
+    setCategory(initial?.category ?? "an_uong");
+    setDate(initial?.date ?? defaultDate ?? toDateKey(new Date()));
+    setNote(initial?.note ?? "");
+    setNoteOpen(Boolean(initial?.note));
+    setCustomizeOpen(false);
+    setWalletId(initial?.walletId ?? "");
+    setWalletTouched(Boolean(initial?.walletId));
+    setSaving(false);
+    setError("");
+  }, [open, initial, defaultDate, loadWallets]);
+
+  useEffect(() => {
+    if (open && !initial && !walletTouched && !walletId && cashWalletId) {
       setWalletId(cashWalletId);
     }
+  }, [open, initial, walletId, walletTouched, cashWalletId]);
+
+  useEffect(() => {
+    if (currentCategories.length && !currentCategories.some((item) => item.id === category)) {
+      setCategory(currentCategories[0].id);
+    }
+  }, [currentCategories, category]);
+
+  function appendKey(key: string) {
     setError("");
-  }, [open, initial, defaultDate, loadWallets, categories, cashWalletId]);
-
-  if (!open) return null;
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    const numAmount = parseInt(amount.replace(/[.,\s]/g, ""), 10);
-    if (isNaN(numAmount) || numAmount <= 0) {
-      setError("Số tiền phải lớn hơn 0");
+    if (key === "delete") {
+      setExpression((value) => value.slice(0, -1));
       return;
     }
+    if (["+", "−", "×", "÷"].includes(key)) {
+      setExpression((value) => {
+        if (!value && key !== "−") return value;
+        if (/[+−×÷]$/.test(value)) return `${value.slice(0, -1)}${key}`;
+        return `${value}${key}`;
+      });
+      return;
+    }
+    setExpression((value) => `${value}${key}`);
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
     if (!date) {
       setError("Vui lòng chọn ngày");
+      return;
+    }
+    if (total === null || !Number.isFinite(total)) {
+      setError("Biểu thức chưa hợp lệ");
+      return;
+    }
+    const amount = Math.round(total);
+    if (amount <= 0 || !Number.isSafeInteger(amount)) {
+      setError("Số tiền phải lớn hơn 0");
       return;
     }
 
     setSaving(true);
     try {
-      const input: TransactionInput = {
-        type,
-        amount: numAmount,
+      const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
+      await onSave({
+        type: legacyTransfer ? "transfer" : type,
+        amount,
         category,
         date,
-        time: time || nowTime(),
+        time: initial?.time ?? nowTime(),
         note: note.trim() || undefined,
-        method: "cash", // Luôn là tiền mặt
-        bank: undefined,
+        method: initial?.method ?? getMethodForWallet(selectedWallet),
         walletId: walletId || undefined,
         source: initial?.source ?? "manual",
         confidence: initial?.confidence,
-      };
-      await onSave(input);
+      });
       onClose();
-    } catch (err) {
-      console.error(err);
-      setError("Có lỗi khi lưu, thử lại");
+    } catch (cause) {
+      console.error(cause);
+      setError("Không lưu được giao dịch. Thử lại nhé.");
     } finally {
       setSaving(false);
     }
   }
 
-  function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/[^\d]/g, "");
-    if (!raw) {
-      setAmount("");
-      return;
-    }
-    setAmount(new Intl.NumberFormat("vi-VN").format(parseInt(raw, 10)));
-  }
-
-  const inputClass =
-    "w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
-
-  const dateTimeInputClass =
-    "w-full min-w-0 box-border rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-2 text-sm text-[hsl(var(--foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
-
-  const labelClass =
-    "mb-1 block text-xs font-medium text-[hsl(var(--muted-foreground))]";
+  const legacyTransfer = initial?.type === "transfer";
 
   return (
-    <Portal>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-        onClick={onClose}
-      >
-        <div
-          ref={modalRef}
-          className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl"
-          onClick={(e) => e.stopPropagation()}
-          style={{ scrollbarWidth: "thin" }}
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-              {initial ? "Sửa giao dịch" : "Thêm giao dịch"}
-            </h2>
+    <BottomSheet open={open} onClose={onClose} title={initial ? "Sửa giao dịch" : "Thêm giao dịch"}>
+      <form onSubmit={handleSubmit} className="space-y-5 px-4 pb-5">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-1.5">
+          {(["expense", "income"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setType(item)}
+              className={`soft-press min-h-12 rounded-xl text-sm font-semibold transition ${
+                type === item
+                  ? item === "expense"
+                    ? "bg-[hsl(var(--primary))] text-white shadow-md"
+                    : "bg-emerald-700 text-white shadow-md"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              }`}
+            >
+              {item === "expense" ? "Chi tiêu" : "Thu nhập"}
+            </button>
+          ))}
+        </div>
+        {legacyTransfer && (
+          <p className="rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
+            Giao dịch chuyển khoản cũ được giữ nguyên loại khi lưu.
+          </p>
+        )}
+
+        <div>
+          <label htmlFor="transaction-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
+            BAO NHIÊU?
+          </label>
+          <div className="flex items-center rounded-[1.35rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-4 focus-within:ring-[hsl(var(--primary))]/10">
+            <input
+              id="transaction-amount"
+              type="text"
+              inputMode="none"
+              autoComplete="off"
+              value={expression}
+              onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
+              placeholder="0"
+              className="min-w-0 flex-1 border-0 bg-transparent py-4 text-4xl font-bold tracking-tight outline-none focus:ring-0"
+              aria-describedby="transaction-total-preview"
+            />
+            <span className="text-xl font-semibold text-slate-500">đ</span>
+          </div>
+          <p id="transaction-total-preview" className="mt-1 min-h-4 text-right text-xs text-slate-500">
+            {total !== null && /[+−×÷]/.test(expression) ? `= ${new Intl.NumberFormat("vi-VN").format(Math.round(total))} đ` : " "}
+          </p>
+        </div>
+
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
+              HẠNG MỤC {type === "expense" ? "CHI TIÊU" : "THU NHẬP"}
+            </h3>
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
+              onClick={() => setCustomizeOpen((value) => !value)}
+              className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
             >
-              <X size={18} />
+              {customizeOpen ? "Ẩn tùy biến" : "+ Tùy biến"}
             </button>
           </div>
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div>
-              <label className={labelClass}>Loại</label>
-              <div className="grid grid-cols-3 gap-1">
-                {TYPES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => setType(t.value)}
-                    className={[
-                      "rounded-md border px-2 py-1.5 text-xs font-medium transition",
-                      type === t.value
-                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-white"
-                        : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
-                    ].join(" ")}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+          <div className="grid grid-cols-4 gap-2">
+            {currentCategories.map((item) => {
+              const Icon = CATEGORY_ICONS[item.id] ?? Ellipsis;
+              const active = category === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCategory(item.id)}
+                  aria-pressed={active}
+                  className={`soft-press flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition ${
+                    active
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/8 text-[hsl(var(--primary))] ring-1 ring-[hsl(var(--primary))]/25"
+                      : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+                  }`}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span className="line-clamp-2 text-[10px] font-medium leading-tight">
+                    {item.id === "an_uong" ? "Ẩm thực / Ăn uống" : item.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {customizeOpen && (
+            <div className="mt-3 max-h-44 overflow-y-auto rounded-2xl border border-slate-200 p-3 dark:border-slate-700">
+              <CategoryManager />
             </div>
+          )}
+        </section>
 
-            <div>
-              <label className={labelClass}>Số tiền</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={amount}
-                onChange={handleAmountChange}
-                placeholder="0"
-                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-base font-semibold text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none"
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Danh mục</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={inputClass}
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="min-w-0 flex flex-col">
-                <label className={labelClass}>Ngày</label>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
-                  required
-                />
-              </div>
-              <div className="min-w-0 flex flex-col">
-                <label className={labelClass}>Giờ</label>
-                <input
-                  type="time"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  className={`${dateTimeInputClass} appearance-none w-full min-w-0`}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>Ví / Tài khoản</label>
-              <select
-                value={walletId}
-                onChange={(e) => setWalletId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">-- Không chọn --</option>
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>Ghi chú</label>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Ví dụ: Ăn trưa với khách"
-                rows={2}
-                className={inputClass}
-              />
-            </div>
-
-            {error && (
-              <p className="rounded-md bg-red-50 p-2 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
-                {error}
-              </p>
-            )}
-
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
-              >
-                Hủy
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="flex-1 rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {saving ? "Đang lưu..." : "Lưu"}
-              </button>
-            </div>
-          </form>
+        <div>
+          <label className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm">
+            <CalendarDays size={17} className="shrink-0 text-slate-500" />
+            <span className="truncate">{date}</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+              aria-label="Chọn ngày giao dịch"
+              className="absolute inset-0 cursor-pointer opacity-0"
+            />
+          </label>
         </div>
-      </div>
-    </Portal>
+
+        <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 shadow-sm">
+          <Wallet size={17} className="shrink-0 text-slate-500" />
+          <span className="shrink-0 text-xs font-medium text-slate-500">Ví / Tài khoản</span>
+          <select
+            value={walletId}
+            onChange={(event) => {
+              setWalletTouched(true);
+              setWalletId(event.target.value);
+            }}
+            aria-label="Ví hoặc tài khoản giao dịch"
+            className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
+          >
+            <option value="">Không chọn ví</option>
+            {walletId && !wallets.some((wallet) => wallet.id === walletId) && (
+              <option value={walletId}>Ví đã lưu</option>
+            )}
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id}>
+                {wallet.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={15} className="shrink-0 text-slate-500" />
+        </label>
+
+        {noteOpen ? (
+          <label className="flex items-start gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
+            <StickyNote size={17} className="mt-1 shrink-0 text-slate-500" />
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Thêm ghi chú..."
+              rows={2}
+              className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none"
+            />
+          </label>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setNoteOpen(true)}
+            className="soft-press flex min-h-10 items-center gap-2 self-start rounded-xl px-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
+          >
+            <StickyNote size={17} /> + Thêm ghi chú
+          </button>
+        )}
+
+        <div className="grid grid-cols-4 gap-2">
+          {KEYPAD.map((key) => {
+            const isOperator = ["÷", "×", "−", "+"].includes(key);
+            const isDelete = key === "delete";
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => appendKey(key)}
+                aria-label={isDelete ? "Xóa ký tự cuối" : key}
+                className={`soft-press flex min-h-12 items-center justify-center rounded-2xl text-lg font-semibold transition ${
+                  isOperator
+                    ? "border border-sky-200 bg-sky-100 text-sky-900 dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-200"
+                    : isDelete
+                    ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200"
+                    : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"
+                }`}
+              >
+                {isDelete ? <Delete size={20} /> : key}
+              </button>
+            );
+          })}
+        </div>
+
+        {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
+        <button
+          type="submit"
+          disabled={saving}
+          className="gradient-primary soft-press min-h-14 w-full rounded-2xl px-4 text-base font-bold text-white shadow-lg shadow-blue-950/20 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saving ? "Đang lưu..." : type === "income" ? "Lưu Thu Nhập" : "Lưu Chi Tiêu"}
+        </button>
+      </form>
+    </BottomSheet>
   );
 }

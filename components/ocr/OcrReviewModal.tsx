@@ -1,17 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, X } from "lucide-react";
-import type { ParseResult } from "@/lib/ocr/parser";
-import { CATEGORIES } from "@/lib/ocr/categoryMapper";
-import { useWalletStore } from "@/lib/store/wallets";
-import { Portal } from "@/components/ui/Portal";
-import type {
-  TransactionInput,
-  TransactionType,
-  PaymentMethod,
-} from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  CarFront,
+  Check,
+  ChevronDown,
+  Ellipsis,
+  Gamepad2,
+  HeartPulse,
+  House,
+  Receipt,
+  ShoppingBag,
+  StickyNote,
+  Utensils,
+  Wallet,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { useTransactionStore } from "@/lib/store/transactions";
+import { useWalletStore } from "@/lib/store/wallets";
+import type { Category } from "@/lib/ocr/categoryMapper";
+import type { ParseResult } from "@/lib/ocr/parser";
+import type { PaymentMethod, TransactionInput, Wallet as WalletRecord } from "@/lib/types";
 
 interface OcrReviewModalProps {
   open: boolean;
@@ -21,291 +34,325 @@ interface OcrReviewModalProps {
   onSave: (input: TransactionInput, imageBase64: string) => Promise<void>;
 }
 
-export function OcrReviewModal({
-  open,
-  result,
-  imageBase64,
-  onClose,
-  onSave,
-}: OcrReviewModalProps) {
-  const wallets = useWalletStore((s) => s.wallets);
-  const loadWallets = useWalletStore((s) => s.load);
+const INCOME_IDS = new Set(["luong", "thuong", "dau_tu", "ban_hang", "hoan_tien", "thu_khac"]);
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  an_uong: Utensils,
+  nha_o: House,
+  di_chuyen: CarFront,
+  mua_sam: ShoppingBag,
+  giai_tri: Gamepad2,
+  suc_khoe: HeartPulse,
+  hoa_don: Receipt,
+  chi_khac: Ellipsis,
+};
+const KEYPAD = ["1", "2", "3", "÷", "4", "5", "6", "×", "7", "8", "9", "−", "000", "0", "delete", "+"];
 
-  const modalRef = useRef<HTMLDivElement>(null);
+function getMethodForWallet(wallet?: WalletRecord): PaymentMethod {
+  if (wallet?.type === "cash") return "cash";
+  if (wallet?.type === "credit") return "card";
+  if (wallet?.type === "bank") return "bank";
+  if (wallet?.type === "ewallet") return "ewallet";
+  return "other";
+}
 
-  const [type, setType] = useState<TransactionType>("expense");
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("khac");
+function evaluateExpression(source: string): number | null {
+  const expression = source.replace(/\s/g, "").replace(/[×x]/gi, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  if (!expression || !/^[\d.+*/-]+$/.test(expression)) return null;
+  let index = 0;
+
+  const readNumber = (): number => {
+    let sign = 1;
+    if (expression[index] === "-" || expression[index] === "+") {
+      if (expression[index] === "-") sign = -1;
+      index += 1;
+    }
+    const start = index;
+    while (index < expression.length && /[\d.]/.test(expression[index])) index += 1;
+    const token = expression.slice(start, index);
+    if (!token || (token.match(/\./g) ?? []).length > 1) throw new Error("Invalid number");
+    return sign * Number(token);
+  };
+
+  const readTerm = (): number => {
+    let value = readNumber();
+    while (expression[index] === "*" || expression[index] === "/") {
+      const operator = expression[index++];
+      const next = readNumber();
+      if (operator === "/" && next === 0) throw new Error("Division by zero");
+      value = operator === "*" ? value * next : value / next;
+    }
+    return value;
+  };
+
+  try {
+    let value = readTerm();
+    while (index < expression.length) {
+      const operator = expression[index++];
+      if (operator !== "+" && operator !== "-") return null;
+      const next = readTerm();
+      value = operator === "+" ? value + next : value - next;
+    }
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function getCategories(categories: Category[], income: boolean): Category[] {
+  const knownIds = new Set([...INCOME_IDS, "an_uong", "nha_o", "di_chuyen", "mua_sam", "hoa_don", "giai_tri", "suc_khoe", "chi_khac", "chuyen_khoan"]);
+  return categories.filter((item) => income
+    ? INCOME_IDS.has(item.id) || !knownIds.has(item.id)
+    : !INCOME_IDS.has(item.id) && item.id !== "chuyen_khoan");
+}
+
+export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: OcrReviewModalProps) {
+  const categories = useTransactionStore((state) => state.categories);
+  const wallets = useWalletStore((state) => state.wallets);
+  const loadWallets = useWalletStore((state) => state.load);
+  const [type, setType] = useState<"expense" | "income">("expense");
+  const [expression, setExpression] = useState("");
+  const [category, setCategory] = useState("chi_khac");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("bank");
-  const [bank, setBank] = useState("");
   const [walletId, setWalletId] = useState("");
+  const [walletTouched, setWalletTouched] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (open && modalRef.current) {
-      modalRef.current.scrollTop = 0;
-    }
-  }, [open]);
+  const currentCategories = useMemo(() => getCategories(categories, type === "income"), [categories, type]);
+  const total = evaluateExpression(expression);
+  const missing = useMemo(() => new Set(result?.missingFields ?? []), [result]);
+  const confidencePct = Math.round((result?.confidence ?? 0) * 100);
+  const cashWalletId = wallets.find((wallet) => wallet.type === "cash")?.id ?? "";
 
   useEffect(() => {
     if (!open || !result) return;
-    loadWallets();
-    setType(result.type);
-    setAmount(result.amount ? String(result.amount) : "");
+    void loadWallets();
+    setType(result.type === "income" ? "income" : "expense");
+    setExpression(result.amount ? String(result.amount) : "");
     setCategory(result.category);
     setDate(result.date);
     setTime(result.time);
-    setNote(result.note);
-    setMethod("bank");
-    setBank(result.bank ?? "");
+    setNote("");
+    setNoteOpen(false);
     setWalletId("");
+    setWalletTouched(false);
+    setSaving(false);
   }, [open, result, loadWallets]);
+
+  useEffect(() => {
+    if (open && result && !walletTouched && !walletId && cashWalletId) {
+      setWalletId(cashWalletId);
+    }
+  }, [open, result, walletTouched, walletId, cashWalletId]);
+
+  useEffect(() => {
+    if (currentCategories.length && !currentCategories.some((item) => item.id === category)) {
+      setCategory(currentCategories[0].id);
+    }
+  }, [currentCategories, category]);
 
   if (!open || !result) return null;
 
-  const missing = new Set(result.missingFields);
-  const confidencePct = Math.round(result.confidence * 100);
-
-  async function handleSave() {
-    const num = parseInt(amount.replace(/[.,\s]/g, ""), 10);
-    if (isNaN(num) || num <= 0) {
-      toast.error("Số tiền không hợp lệ");
+  function pressKey(key: string) {
+    if (key === "delete") {
+      setExpression((value) => value.slice(0, -1));
       return;
     }
+    if (["+", "−", "×", "÷"].includes(key)) {
+      setExpression((value) => {
+        if (!value && key !== "−") return value;
+        if (/[+−×÷]$/.test(value)) return `${value.slice(0, -1)}${key}`;
+        return `${value}${key}`;
+      });
+      return;
+    }
+    setExpression((value) => `${value}${key}`);
+  }
+
+  async function handleSave() {
+    const currentResult = result;
+    if (!currentResult) return;
+    if (!date || !time) {
+      toast.error("Vui lòng kiểm tra ngày và giờ");
+      return;
+    }
+    if (total === null || !Number.isFinite(total)) {
+      toast.error("Biểu thức số tiền chưa hợp lệ");
+      return;
+    }
+    const amount = Math.round(total);
+    if (amount <= 0 || !Number.isSafeInteger(amount)) {
+      toast.error("Số tiền phải lớn hơn 0");
+      return;
+    }
+
     setSaving(true);
     try {
+      const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
       await onSave(
         {
           type,
-          amount: num,
+          amount,
           category,
           date,
           time,
           note: note.trim() || undefined,
-          method,
-          bank: method === "bank" ? bank.trim() || undefined : undefined,
+          method: getMethodForWallet(selectedWallet),
           walletId: walletId || undefined,
           source: "ocr",
-          confidence: result!.confidence,
+          confidence: currentResult.confidence,
         },
         imageBase64 ?? ""
       );
       onClose();
-    } catch (err) {
-      console.error(err);
-      toast.error("Có lỗi khi lưu");
+    } catch (error) {
+      console.error(error);
+      toast.error("Có lỗi khi lưu giao dịch");
     } finally {
       setSaving(false);
     }
   }
 
   function fieldIcon(name: string) {
-    if (missing.has(name))
-      return <AlertTriangle size={12} className="text-yellow-500" />;
-    return <Check size={12} className="text-green-500" />;
+    return missing.has(name)
+      ? <AlertTriangle size={12} className="text-amber-500" />
+      : <Check size={12} className="text-emerald-600" />;
   }
 
-  const inputClass =
-    "w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-1.5 text-sm text-[hsl(var(--foreground))] focus:border-[hsl(var(--primary))] focus:outline-none";
-
-  const labelClass =
-    "mb-1 flex items-center gap-1 text-xs font-medium text-[hsl(var(--muted-foreground))]";
-
   return (
-    <Portal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
-    >
-      <div
-        ref={modalRef}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[hsl(var(--card))] p-4 text-[hsl(var(--foreground))] shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-        style={{ scrollbarWidth: "thin" }}
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-              Xác nhận giao dịch
-            </h2>
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">
-              Độ tin cậy:{" "}
-              <span
-                className={
-                  confidencePct >= 80
-                    ? "!text-green-600"
-                    : confidencePct >= 60
-                    ? "!text-yellow-600"
-                    : "!text-red-600"
-                }
-              >
-                {confidencePct}%
-              </span>
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
-          >
-            <X size={18} />
-          </button>
+    <BottomSheet open={open} onClose={onClose} title="Xác nhận giao dịch">
+      <div className="space-y-4 px-4 pb-4">
+        <p className="text-xs text-slate-500">
+          Độ tin cậy: <span className={confidencePct >= 80 ? "font-semibold text-emerald-600" : confidencePct >= 60 ? "font-semibold text-amber-600" : "font-semibold text-rose-600"}>{confidencePct}%</span>
+        </p>
+
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
+          {(["expense", "income"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setType(value)}
+              className={`min-h-10 rounded-xl text-sm font-semibold transition ${type === value ? value === "expense" ? "bg-orange-500 text-white shadow" : "bg-emerald-600 text-white shadow" : "text-slate-600 dark:text-slate-300"}`}
+            >
+              {value === "expense" ? "Chi tiêu" : "Thu nhập"}
+            </button>
+          ))}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <p className="mb-1 text-xs font-medium text-[hsl(var(--muted-foreground))]">
-              Ảnh gốc
-            </p>
-            {imageBase64 ? (
-              <img
-                src={imageBase64}
-                alt="Ảnh giao dịch"
-                className="max-h-64 w-full rounded-md border border-[hsl(var(--border))] object-contain"
-              />
-            ) : (
-              <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                Không có ảnh (từ Shortcuts)
-              </p>
+        <div>
+          <label htmlFor="ocr-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-slate-500">
+            SỐ TIỀN {fieldIcon("amount")}
+          </label>
+          <div className="flex items-center rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 focus-within:border-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-white">
+            <input
+              id="ocr-amount"
+              type="text"
+              inputMode="none"
+              value={expression}
+              onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
+              className="min-w-0 flex-1 border-0 bg-transparent py-3 text-4xl font-bold tracking-tight outline-none focus:ring-0 dark:text-white"
+              aria-label="Số tiền được nhận dạng"
+            />
+            <span className="text-xl font-semibold text-slate-500">đ</span>
+          </div>
+          <p className="mt-1 min-h-4 text-right text-xs text-slate-500">
+            {total !== null && /[+−×÷]/.test(expression) ? `= ${new Intl.NumberFormat("vi-VN").format(Math.round(total))} đ` : " "}
+          </p>
+        </div>
+
+        <section>
+          <h3 className="mb-2 text-[11px] font-bold tracking-[0.12em] text-slate-500">
+            HẠNG MỤC {type === "expense" ? "CHI TIÊU" : "THU NHẬP"}
+          </h3>
+          <div className="grid grid-cols-4 gap-2">
+            {currentCategories.map((item) => {
+              const Icon = CATEGORY_ICONS[item.id] ?? Ellipsis;
+              const active = category === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setCategory(item.id)}
+                  aria-pressed={active}
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition active:scale-95 ${active ? "border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-300 dark:bg-orange-950/30 dark:text-orange-300" : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                  <span className="line-clamp-2 text-[10px] font-medium leading-tight">
+                    {item.id === "an_uong" ? "Ẩm thực / Ăn uống" : item.name}
+                  </span>
+                  {item.id === category && fieldIcon("category")}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700">
+            <CalendarDays size={17} className="shrink-0 text-slate-500" />
+            <span className="truncate">{date} {fieldIcon("date")}</span>
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
+          </label>
+          <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700">
+            <span className="text-xs font-semibold text-slate-500">GIỜ</span>
+            <input type="time" value={time} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            {fieldIcon("time")}
+          </label>
+        </div>
+
+        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 dark:border-slate-700">
+          <Wallet size={17} className="shrink-0 text-slate-500" />
+          <span className="shrink-0 text-xs font-medium text-slate-500">Ví / Tài khoản</span>
+          <select
+            value={walletId}
+            onChange={(event) => {
+              setWalletTouched(true);
+              setWalletId(event.target.value);
+            }}
+            aria-label="Ví hoặc tài khoản giao dịch"
+            className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
+          >
+            <option value="">Không chọn ví</option>
+            {walletId && !wallets.some((wallet) => wallet.id === walletId) && (
+              <option value={walletId}>Ví đã lưu</option>
             )}
-          </div>
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id}>
+                {wallet.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={15} className="text-slate-500" />
+        </label>
 
-          <div className="space-y-2">
-            <div>
-              <label className={labelClass}>Loại</label>
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value as TransactionType)}
-                className={inputClass}
-              >
-                <option value="expense">Chi tiêu</option>
-                <option value="income">Thu nhập</option>
-                <option value="transfer">Chuyển khoản</option>
-              </select>
-            </div>
+        {noteOpen ? (
+          <label className="flex items-start gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
+            <StickyNote size={17} className="mt-1 shrink-0 text-slate-500" />
+            <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Thêm ghi chú..." className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none" />
+          </label>
+        ) : (
+          <button type="button" onClick={() => setNoteOpen(true)} className="flex min-h-9 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900">
+            <StickyNote size={17} /> + Thêm ghi chú
+          </button>
+        )}
 
-            <div>
-              <label className={labelClass}>
-                Số tiền {fieldIcon("amount")}
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={amount}
-                onChange={(e) => {
-                  const raw = e.target.value.replace(/[^\d]/g, "");
-                  setAmount(
-                    raw
-                      ? new Intl.NumberFormat("vi-VN").format(parseInt(raw, 10))
-                      : ""
-                  );
-                }}
-                className="w-full rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-1.5 text-sm font-semibold text-[hsl(var(--foreground))]"
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Danh mục</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={inputClass}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1">
-              <div className="min-w-0">
-                <label className={labelClass}>
-                  Ngày {fieldIcon("date")}
-                </label>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full min-w-0 box-border rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-1 py-1.5 text-xs text-[hsl(var(--foreground))]"
-                />
-              </div>
-              <div className="min-w-0">
-                <label className={labelClass}>
-                  Giờ {fieldIcon("time")}
-                </label>
-                <input
-                  type="time"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  className="w-full min-w-0 box-border rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-1 py-1.5 text-xs text-[hsl(var(--foreground))]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Ngân hàng {fieldIcon("bank")}
-              </label>
-              <input
-                type="text"
-                value={bank}
-                onChange={(e) => setBank(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Ví / Tài khoản</label>
-              <select
-                value={walletId}
-                onChange={(e) => setWalletId(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">-- Không chọn --</option>
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>Ghi chú</label>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={2}
-                className={inputClass}
-              />
-            </div>
-          </div>
+        <div className="grid grid-cols-4 gap-2">
+          {KEYPAD.map((key) => {
+            const isOperator = ["÷", "×", "−", "+"].includes(key);
+            const isDelete = key === "delete";
+            return (
+              <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`flex min-h-12 items-center justify-center rounded-xl text-lg font-semibold transition active:scale-95 ${isOperator ? "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100"}`}>
+                {isDelete ? "⌫" : key}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
-          >
-            Hủy
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="flex-1 rounded-md bg-[hsl(var(--primary))] px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {saving ? "Đang lưu..." : "Lưu giao dịch"}
-          </button>
-        </div>
+        <button type="button" onClick={handleSave} disabled={saving} className="min-h-14 w-full rounded-2xl bg-emerald-800 px-4 text-base font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-50 dark:bg-emerald-700 dark:hover:bg-emerald-600">
+          {saving ? "Đang lưu..." : "Lưu giao dịch"}
+        </button>
       </div>
-    </div>
-    </Portal>
+    </BottomSheet>
   );
 }

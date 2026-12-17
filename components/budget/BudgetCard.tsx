@@ -58,7 +58,7 @@ export function BudgetCard({
   const percent = Math.min(100, status.percentUsed);
 
   return (
-    <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
+    <div className="surface-card p-4 sm:p-5">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-xs text-[hsl(var(--muted-foreground))]">
           Ngân sách tháng
@@ -66,7 +66,7 @@ export function BudgetCard({
         <button
           onClick={onEdit}
           type="button"
-          className="text-xs text-[hsl(var(--primary))] hover:underline"
+          className="soft-press flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
         >
           Sửa
         </button>
@@ -82,9 +82,9 @@ export function BudgetCard({
             / {formatVND(status.limit)}
           </span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[hsl(var(--muted))]">
+        <div className="h-3 overflow-hidden rounded-full bg-[hsl(var(--muted))]">
           <div
-            className={"h-full rounded-full transition-all " + statusBg}
+            className={"h-full rounded-full transition-all duration-500 " + statusBg}
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -94,7 +94,7 @@ export function BudgetCard({
       </div>
 
       {/* Hạn mức ngày */}
-      <div className="grid grid-cols-2 gap-1 rounded-md bg-[hsl(var(--muted))] p-2 text-xs">
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[hsl(var(--muted))] p-3 text-xs">
         <div>
           <p className="text-[hsl(var(--muted-foreground))]">Còn lại</p>
           <p className={"font-semibold " + statusColor}>
@@ -130,7 +130,7 @@ export function BudgetCard({
       )}
 
       {status.status === "over" && (
-        <p className="mt-2 rounded bg-red-50 p-1.5 text-[10px] font-medium text-red-700">
+        <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
             <span className="flex items-center gap-1">
             <AlertTriangle size={12} /> Đã vượt ngân sách tháng!
             </span>

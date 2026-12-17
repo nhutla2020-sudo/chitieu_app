@@ -71,13 +71,13 @@ export function MonthGrid({
   }, [transactions, currentMonth]);
 
   return (
-    <div className="flex flex-col w-full bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
+    <div className="surface-card flex w-full flex-col overflow-hidden">
       
       {/* HEADER: Chuyển tháng */}
-      <div className="flex items-center justify-between p-3 border-b border-[hsl(var(--border))]">
+      <div className="flex items-center justify-between border-b border-[hsl(var(--border))] p-3 sm:p-4">
         <button
           onClick={onPrevMonth}
-          className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="soft-press flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
           aria-label="Tháng trước"
         >
           <ChevronLeft size={20} className="text-[hsl(var(--foreground))]" />
@@ -89,7 +89,7 @@ export function MonthGrid({
           </h2>
           <button
             onClick={onToday}
-            className="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 font-medium hover:bg-teal-100 transition-colors dark:bg-teal-900/40 dark:text-teal-300"
+            className="soft-press min-h-10 rounded-full bg-[hsl(var(--accent))] px-3 text-xs font-semibold text-[hsl(var(--accent-foreground))] transition-colors hover:brightness-95"
           >
             Hôm nay
           </button>
@@ -97,7 +97,7 @@ export function MonthGrid({
 
         <button
           onClick={onNextMonth}
-          className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="soft-press flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
           aria-label="Tháng sau"
         >
           <ChevronRight size={20} className="text-[hsl(var(--foreground))]" />
@@ -105,7 +105,7 @@ export function MonthGrid({
       </div>
 
       {/* THỨ TRONG TUẦN */}
-      <div className="grid grid-cols-7 border-b border-[hsl(var(--border))] bg-slate-50/50 dark:bg-slate-900/20">
+      <div className="grid grid-cols-7 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))]/55">
         {WEEKDAYS.map((day) => (
           <div
             key={day}
@@ -117,7 +117,7 @@ export function MonthGrid({
       </div>
 
       {/* LƯỚI NGÀY */}
-      <div className="grid grid-cols-7 auto-rows-fr p-1 gap-1">
+      <div className="grid auto-rows-fr grid-cols-7 gap-1.5 p-2">
         {days.map((day) => {
           const dateStr = format(day, "yyyy-MM-dd");
           

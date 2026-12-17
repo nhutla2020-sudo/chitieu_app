@@ -12,7 +12,7 @@ export type TimeKey = string;
 
 export type TransactionType = "expense" | "income" | "transfer";
 
-export type PaymentMethod = "cash" | "bank" | "card" | "ewallet";
+export type PaymentMethod = "cash" | "bank" | "card" | "ewallet" | "other";
 
 export type TransactionSource = "manual" | "ocr" | "shortcut";
 
@@ -27,6 +27,7 @@ export const METHOD_LABELS: Record<PaymentMethod, string> = {
   bank: "Tài khoản ngân hàng",
   card: "Thẻ",
   ewallet: "Ví điện tử",
+  other: "Khác",
 };
 
 // ---------- Danh mục ----------
@@ -178,4 +179,43 @@ export interface TransactionInput {
   source?: TransactionSource;
   confidence?: number;
   walletId?: string;
+}
+
+export type LoanDirection = "lent" | "borrowed";
+export type LoanStatus = "open" | "settled";
+
+export interface LoanRecord {
+  id: string;
+  direction: LoanDirection;
+  person: string;
+  amount: number;
+  date: DateKey;
+  dueDate?: DateKey;
+  note?: string;
+  status: LoanStatus;
+  createdAt: string;
+}
+
+export interface MonthlyBillItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface MonthlyBill {
+  id: string;
+  title: string;
+  month: string; // 'YYYY-MM'
+  /** Ngày đến hạn cố định trong tháng; tùy chọn để đọc dữ liệu cũ. */
+  paymentDay?: number;
+  /** Ví/tài khoản được dùng để thanh toán. */
+  walletId?: string;
+  /** Số ngày nhắc trước ngày đến hạn; 0 hoặc undefined nghĩa là không nhắc. */
+  reminderDays?: number;
+  items: MonthlyBillItem[];
+  discount: number;
+  total: number;
+  note?: string;
+  createdAt: string;
 }

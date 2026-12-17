@@ -42,7 +42,7 @@ export function DayCell({
   const netAmount = totalIncome - totalExpense;
 
   let displayAmount = "";
-  let bgColor = "bg-slate-50 dark:bg-slate-800/30"; 
+  let bgColor = "bg-[hsl(var(--card))]";
   let amountTextColor = "";
 
   if (hasTransactions) {
@@ -53,14 +53,14 @@ export function DayCell({
       const percent = maxIncomeInMonth > 0 ? (totalIncome / maxIncomeInMonth) : 0;
       
       if (percent < 0.3) {
-        bgColor = "bg-green-50 dark:bg-green-950/20 border-green-100 dark:border-green-900/50";
-        amountTextColor = "text-green-500 dark:text-green-400";
+        bgColor = "bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/50";
+        amountTextColor = "text-emerald-700 dark:text-emerald-300";
       } else if (percent < 0.7) {
-        bgColor = "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800";
-        amountTextColor = "text-green-600 dark:text-green-400";
+        bgColor = "bg-emerald-100/80 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800";
+        amountTextColor = "text-emerald-800 dark:text-emerald-200";
       } else {
-        bgColor = "bg-green-200 dark:bg-green-900/50 border-green-300 dark:border-green-700";
-        amountTextColor = "text-green-700 dark:text-green-300";
+        bgColor = "bg-emerald-200/80 dark:bg-emerald-900/50 border-emerald-300 dark:border-emerald-700";
+        amountTextColor = "text-emerald-900 dark:text-emerald-100";
       }
 
     } else if (netAmount < 0) {
@@ -70,31 +70,34 @@ export function DayCell({
       const percent = maxExpenseInMonth > 0 ? (totalExpense / maxExpenseInMonth) : 0;
       
       if (percent < 0.3) {
-        bgColor = "bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/50";
-        amountTextColor = "text-red-500 dark:text-red-400";
+        bgColor = "bg-rose-50/80 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/50";
+        amountTextColor = "text-rose-700 dark:text-rose-300";
       } else if (percent < 0.7) {
-        bgColor = "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800";
-        amountTextColor = "text-red-600 dark:text-red-400";
+        bgColor = "bg-rose-100/80 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800";
+        amountTextColor = "text-rose-800 dark:text-rose-200";
       } else {
-        bgColor = "bg-red-200 dark:bg-red-900/50 border-red-300 dark:border-red-700";
-        amountTextColor = "text-red-700 dark:text-red-300";
+        bgColor = "bg-rose-200/80 dark:bg-rose-900/50 border-rose-300 dark:border-rose-700";
+        amountTextColor = "text-rose-900 dark:text-rose-100";
       }
     } else {
       // Hòa vốn
       displayAmount = `0`;
-      bgColor = "bg-slate-200 dark:bg-slate-700/40 border-slate-300 dark:border-slate-600";
-      amountTextColor = "text-slate-700 dark:text-slate-300";
+      bgColor = "bg-sky-100 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800";
+      amountTextColor = "text-sky-900 dark:text-sky-200";
     }
   }
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
+      aria-pressed={isSelected}
+      aria-label={`${date}${hasTransactions ? `, ${transactions.length} giao dịch` : ", chưa có giao dịch"}`}
       className={clsx(
-        "relative flex flex-col w-full aspect-square m-0.5 cursor-pointer select-none transition-all duration-200 rounded-2xl overflow-hidden border",
+        "soft-press relative flex aspect-square w-full flex-col cursor-pointer select-none overflow-hidden rounded-2xl border text-left transition-colors duration-200",
         !thumbnail ? bgColor : "border-black/5 dark:border-white/5",
-        !isCurrentMonth && "opacity-40 grayscale-[50%]",
-        isSelected && "ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-[hsl(var(--background))]"
+        !isCurrentMonth && "opacity-45",
+        isSelected && "ring-2 ring-[hsl(var(--primary))] ring-offset-2 ring-offset-[hsl(var(--background))]"
       )}
     >
       {thumbnail && (
@@ -120,7 +123,7 @@ export function DayCell({
             thumbnail 
               ? "text-white drop-shadow-md" 
               : isToday 
-                ? "bg-teal-500 text-white w-5 h-5 flex items-center justify-center rounded-full shadow-sm" 
+                ? "flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-white shadow-sm"
                 : "text-slate-800 dark:text-slate-100"
           )}
         >
@@ -143,6 +146,6 @@ export function DayCell({
           </span>
         )}
       </div>
-    </div>
+    </button>
   );
 }

@@ -60,7 +60,7 @@ export function CategoryManager() {
   }
 
   return (
-    <div>
+    <div className="surface-card rounded-3xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">
           Quản lý danh mục
@@ -68,13 +68,13 @@ export function CategoryManager() {
         <button
           type="button"
           onClick={handleReset}
-          className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+          className="soft-press flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
         >
           <RotateCcw size={12} /> Mặc định
         </button>
       </div>
 
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {categories.map((cat) => {
           const Icon = (Icons as any)[cat.icon] ?? Icons.MoreHorizontal;
           const isEditing = editingId === cat.id;
@@ -82,10 +82,10 @@ export function CategoryManager() {
             <li
               key={cat.id}
               // ✅ Sửa màu nền và viền cho thẻ
-              className="flex items-center gap-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2"
+              className="flex min-h-14 items-center gap-3 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))]/55 p-2.5"
             >
               <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
                 style={{ backgroundColor: cat.color + "22", color: cat.color }}
               >
                 <Icon size={16} />
@@ -100,7 +100,7 @@ export function CategoryManager() {
                     if (e.key === "Enter") saveEdit(cat.id);
                     if (e.key === "Escape") setEditingId(null);
                   }}
-                  className="min-w-0 flex-1 rounded border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 py-1 text-sm text-[hsl(var(--foreground))]"
+                    className="min-h-11 min-w-0 flex-1 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-sm text-[hsl(var(--foreground))] outline-none focus:border-[hsl(var(--primary))]"
                 />
               ) : (
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-[hsl(var(--foreground))]">
