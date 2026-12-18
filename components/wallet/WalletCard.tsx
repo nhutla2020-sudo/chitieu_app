@@ -21,7 +21,7 @@ export function WalletCard({ wallet, transactions }: WalletCardProps) {
 
   return (
     <div className="soft-press flex items-center gap-3 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5 shadow-[0_8px_24px_-20px_rgba(15,35,65,0.4)] transition-colors hover:bg-[hsl(var(--muted))]">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary-strong))]">
         {getIcon()}
       </div>
       <div className="flex min-w-0 flex-col">

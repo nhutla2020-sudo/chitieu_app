@@ -162,7 +162,6 @@ export default function HomePage() {
     await load();
     await loadWallets();
     await loadBudgets();
-    toast.success("Đã làm mới dữ liệu");
   };
 
   if (loading) {
@@ -171,10 +170,10 @@ export default function HomePage() {
         <main className="min-h-screen bg-[hsl(var(--background))]">
           <div className="gradient-primary px-4 pb-16 pt-6">
             <div className="mx-auto max-w-2xl">
-              <Skeleton className="mb-2 h-3 w-20 bg-white/30" />
-              <Skeleton className="mb-4 h-8 w-40 bg-white/30" />
+              <Skeleton className="mb-2 h-3 w-20 bg-white/60" />
+              <Skeleton className="mb-4 h-8 w-40 bg-white/60" />
               <div className="flex gap-3">
-                <Skeleton className="h-14 flex-1 bg-white/20" />
+                <Skeleton className="h-14 flex-1 bg-white/50" />
               </div>
             </div>
           </div>
@@ -193,8 +192,7 @@ export default function HomePage() {
       <PullToRefresh onRefresh={handleRefresh}>
         <main className="min-h-screen bg-[hsl(var(--background))]">
           {/* Header gradient */}
-          <div className="gradient-primary relative overflow-hidden rounded-b-[2.75rem] px-4 pb-16 pt-6 text-white shadow-[0_22px_55px_-28px_rgba(8,36,75,0.72)]">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full border border-white/10 bg-white/[0.04] blur-sm" />
+          <div className="gradient-primary px-4 pb-16 pt-6 text-[#243B53] relative rounded-b-[2.5rem]">
             <div className="mx-auto max-w-2xl">
               <div className="mb-3 flex items-center gap-2">
                 <img
@@ -202,35 +200,35 @@ export default function HomePage() {
                   alt="Logo"
                   className="h-8 w-8 rounded-lg"
                 />
-                <h1 className="text-lg font-bold tracking-tight">Sổ Chi Tiêu</h1>
+                <h1 className="text-lg font-bold">Sổ Chi Tiêu</h1>
               </div>
               <div className="mb-1 flex items-center justify-between">
                 <p className="text-xs opacity-80">Tổng tài sản</p>
                 <button
                   type="button"
                   onClick={toggleDarkFromHome}
-                  className="soft-press flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-sm hover:bg-white/20"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
                   aria-label="Đổi theme"
                 >
                   {dark ? <Moon size={14} /> : <Sun size={14} />}
                 </button>
               </div>
-              <p className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
+              <p className="mb-4 text-3xl font-bold tracking-tight">
                 {formatVND(totalAssets)}
               </p>
 
               {/* ✅ THẺ LẬT */}
-              <div className="mt-5 w-full perspective-1000">
+              <div className="w-full mt-4 perspective-1000">
                 <div
                   className={`flip-card h-[120px] w-full cursor-pointer transition-transform duration-500 ${
                     isFlipped ? "flipped" : ""
                   }`}
                   onClick={() => setIsFlipped(!isFlipped)}
                 >
-                  <div className="flip-card-inner rounded-[1.5rem] shadow-[0_18px_42px_rgba(4,20,45,0.26)]">
+                  <div className="flip-card-inner shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-2xl">
                     
                     {/* MẶT TRƯỚC: TIẾT KIỆM */}
-                    <div className="flip-card-front group relative overflow-visible rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-[#1b5282] via-[#126c78] to-[#0c756c] px-5 py-4">
+                    <div className="flip-card-front rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-950 border border-emerald-200 px-5 py-4 relative overflow-visible group">
                       
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -249,14 +247,14 @@ export default function HomePage() {
                       
                       <div className="flex w-full h-full items-center justify-between relative z-10">
                         <div className="flex flex-col text-left">
-                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase drop-shadow-md">
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-950 mb-1 tracking-wide uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></span>
                             Tiết kiệm được
-                            <RefreshCcw size={12} className="text-white group-hover:rotate-180 transition-transform duration-500" />
+                            <RefreshCcw size={12} className="text-emerald-800 group-hover:rotate-180 transition-transform duration-500" />
                           </p>
                           <p className={clsx(
                             "text-3xl font-black tracking-tight drop-shadow-lg",
-                            totalSavings > 0 ? "text-green-300" : "text-white"
+                            totalSavings > 0 ? "text-emerald-800" : "text-emerald-950"
                           )}>
                             {totalSavings > 0 
                               ? `+${formatVND(totalSavings)}` 
@@ -274,7 +272,7 @@ export default function HomePage() {
                     </div>
 
                     {/* MẶT SAU: ĐÃ TIÊU */}
-                    <div className="flip-card-back group relative overflow-visible rounded-[1.5rem] border border-white/20 bg-gradient-to-br from-[#173d72] via-[#1d4775] to-[#263c63] px-5 py-4">
+                    <div className="flip-card-back rounded-2xl bg-gradient-to-br from-rose-100 to-red-100 text-rose-950 border border-rose-200 px-5 py-4 relative overflow-visible group">
                       
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -293,12 +291,12 @@ export default function HomePage() {
 
                       <div className="flex w-full h-full items-center justify-between relative z-10">
                         <div className="flex flex-col text-left">
-                          <p className="flex items-center gap-1.5 text-xs font-bold text-white mb-1 tracking-wide uppercase">
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-rose-950 mb-1 tracking-wide uppercase">
                             <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
                             Đã tiêu
-                            <RefreshCcw size={12} className="text-white/80 group-hover:rotate-180 transition-transform duration-500" />
+                            <RefreshCcw size={12} className="text-rose-800 group-hover:rotate-180 transition-transform duration-500" />
                           </p>
-                          <p className="text-3xl font-bold tracking-tight text-white drop-shadow-sm">
+                          <p className="text-3xl font-bold tracking-tight text-rose-950">
                             {totalAllExpense > 0
                               ? `-${formatVND(totalAllExpense)}`
                               : formatVND(0)}
@@ -320,18 +318,18 @@ export default function HomePage() {
           </div>
 
           {/* Content kéo lên đè header */}
-          <div className="relative z-10 mx-auto -mt-10 max-w-2xl space-y-4 px-3 pb-1">
+          <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3 relative z-10">
             {/* Ví */}
             <div className="card p-3">
               <button
                 type="button"
                 onClick={() => setShowWallets((v) => !v)}
-                className="soft-press flex min-h-11 w-full items-center justify-between rounded-xl px-1"
+                className="flex w-full items-center justify-between"
               >
                 <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
                   Ví ({wallets.length})
                 </p>
-                <span className="text-xs text-[hsl(var(--primary))]">
+                <span className="text-xs text-[hsl(var(--primary-strong))]">
                   {showWallets ? "Ẩn" : "Xem"}
                 </span>
               </button>
@@ -359,7 +357,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setBudgetFormOpen(true)}
-                className="soft-press w-full rounded-[1.5rem] border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card))] p-5 text-sm font-semibold text-[hsl(var(--primary))] shadow-sm transition-colors hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
+                className="w-full rounded-xl border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-sm text-[hsl(var(--muted-foreground))] transition-colors hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary-strong))]"
               >
                 <span className="flex items-center justify-center gap-1">
                   <Wallet size={14} /> Đặt ngân sách cho tháng này
@@ -451,14 +449,14 @@ export default function HomePage() {
       </PullToRefresh>
 
       {/* FAB group */}
-      <div className="fixed bottom-24 right-4 z-40 flex flex-col gap-3">
+      <div className="fixed bottom-26 right-4 z-40 flex flex-col gap-2">
         <button
           type="button"
           onClick={() => {
             setFormOpen(false);
             setOcrOpen(true);
           }}
-          className="soft-press flex h-12 w-12 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-lg hover:shadow-xl"
+          className="flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-white text-[hsl(var(--primary-strong))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))] transition-transform active:scale-95"
           aria-label="Quét ảnh"
         >
           <Camera size={22} />
@@ -469,7 +467,7 @@ export default function HomePage() {
             setOcrOpen(false);
             openAdd();
           }}
-          className="gradient-primary soft-press flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_14px_30px_-8px_rgba(12,42,83,0.62)] hover:brightness-110"
+          className="gradient-primary flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full text-white shadow-lg hover:opacity-90 transition-transform active:scale-95"
           aria-label="Thêm giao dịch"
         >
           <Plus size={24} strokeWidth={2.5} />

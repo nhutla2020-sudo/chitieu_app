@@ -11,6 +11,7 @@ import {
   Gamepad2,
   HeartPulse,
   House,
+  LoaderCircle,
   Receipt,
   ShoppingBag,
   StickyNote,
@@ -222,50 +223,50 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Xác nhận giao dịch">
-      <div className="space-y-4 px-4 pb-4">
-        <p className="text-xs text-slate-500">
-          Độ tin cậy: <span className={confidencePct >= 80 ? "font-semibold text-emerald-600" : confidencePct >= 60 ? "font-semibold text-amber-600" : "font-semibold text-rose-600"}>{confidencePct}%</span>
-        </p>
-
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
-          {(["expense", "income"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setType(value)}
-              className={`min-h-10 rounded-xl text-sm font-semibold transition ${type === value ? value === "expense" ? "bg-orange-500 text-white shadow" : "bg-emerald-600 text-white shadow" : "text-slate-600 dark:text-slate-300"}`}
-            >
-              {value === "expense" ? "Chi tiêu" : "Thu nhập"}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex h-full min-h-0 flex-col px-4 pb-1">
         <div>
-          <label htmlFor="ocr-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-slate-500">
+          <label htmlFor="ocr-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
             SỐ TIỀN {fieldIcon("amount")}
           </label>
-          <div className="flex items-center rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 focus-within:border-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-white">
+          <div className="flex items-center rounded-2xl border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
             <input
               id="ocr-amount"
               type="text"
               inputMode="none"
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
-              className="min-w-0 flex-1 border-0 bg-transparent py-3 text-4xl font-bold tracking-tight outline-none focus:ring-0 dark:text-white"
+              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] outline-none focus:ring-0"
               aria-label="Số tiền được nhận dạng"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
           </div>
-          <p className="mt-1 min-h-4 text-right text-xs text-slate-500">
+          <p className="mt-1 min-h-4 text-right text-xs text-[hsl(var(--muted-foreground))]">
             {total !== null && /[+−×÷]/.test(expression) ? `= ${new Intl.NumberFormat("vi-VN").format(Math.round(total))} đ` : " "}
           </p>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <p className="text-[11px] text-slate-500">
+          Độ tin cậy: <span className={confidencePct >= 80 ? "font-semibold text-emerald-600" : confidencePct >= 60 ? "font-semibold text-amber-600" : "font-semibold text-rose-600"}>{confidencePct}%</span>
+        </p>
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
+          {(["expense", "income"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setType(value)}
+              className={`soft-press min-h-10 rounded-xl text-sm font-semibold transition ${type === value ? value === "expense" ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow" : "bg-emerald-100 text-emerald-900 shadow ring-1 ring-emerald-200" : "text-slate-600 dark:text-slate-300"}`}
+            >
+              {value === "expense" ? "Chi tiêu" : "Thu nhập"}
+            </button>
+          ))}
         </div>
 
         <section>
           <h3 className="mb-2 text-[11px] font-bold tracking-[0.12em] text-slate-500">
             HẠNG MỤC {type === "expense" ? "CHI TIÊU" : "THU NHẬP"}
           </h3>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1.5">
             {currentCategories.map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? Ellipsis;
               const active = category === item.id;
@@ -275,7 +276,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
                   type="button"
                   onClick={() => setCategory(item.id)}
                   aria-pressed={active}
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition active:scale-95 ${active ? "border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-300 dark:bg-orange-950/30 dark:text-orange-300" : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}
+                  className={`soft-press flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center transition ${active ? "border-[hsl(var(--primary))] bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] ring-1 ring-[hsl(var(--ring))]/30" : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}
                 >
                   <Icon size={19} aria-hidden="true" />
                   <span className="line-clamp-2 text-[10px] font-medium leading-tight">
@@ -288,7 +289,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           </div>
         </section>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5">
           <label className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700">
             <CalendarDays size={17} className="shrink-0 text-slate-500" />
             <span className="truncate">{date} {fieldIcon("date")}</span>
@@ -337,21 +338,25 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           </button>
         )}
 
-        <div className="grid grid-cols-4 gap-2">
+        </div>
+
+        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
             return (
-              <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`flex min-h-12 items-center justify-center rounded-xl text-lg font-semibold transition active:scale-95 ${isOperator ? "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100"}`}>
+              <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-9 items-center justify-center rounded-xl text-lg font-semibold ${isOperator ? "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"}`}>
                 {isDelete ? "⌫" : key}
               </button>
             );
           })}
         </div>
 
-        <button type="button" onClick={handleSave} disabled={saving} className="min-h-14 w-full rounded-2xl bg-emerald-800 px-4 text-base font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-50 dark:bg-emerald-700 dark:hover:bg-emerald-600">
-          {saving ? "Đang lưu..." : "Lưu giao dịch"}
+        <button type="button" onClick={handleSave} disabled={saving} className="gradient-primary soft-press min-h-11 w-full rounded-2xl px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:opacity-50">
+          {saving ? <span className="flex items-center justify-center gap-2"><LoaderCircle size={18} className="animate-spin" /> Đang lưu...</span> : "Lưu giao dịch"}
         </button>
+        </div>
       </div>
     </BottomSheet>
   );

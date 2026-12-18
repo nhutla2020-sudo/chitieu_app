@@ -4,65 +4,67 @@
 
 @layer base {
   :root {
-    --background: 216 38% 96%;
-    --foreground: 221 44% 15%;
+    --background: 210 50% 96%;
+    --foreground: 211 38% 22%;
 
-    --card: 210 50% 99%;
-    --card-foreground: 221 44% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 211 38% 22%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 211 38% 22%;
 
-    /* Navy trust blue */
-    --primary: 217 72% 29%;
-    --primary-foreground: 0 0% 100%;
+    /* Pastel blue with dark text for readable controls */
+    --primary: 213 77% 75%;
+    --primary-foreground: 211 43% 20%;
+    --primary-strong: 211 48% 34%;
 
-    --secondary: 213 38% 92%;
-    --secondary-foreground: 221 44% 15%;
+    --secondary: 17 76% 82%;
+    --secondary-foreground: 211 38% 22%;
 
-    --muted: 213 32% 92%;
-    --muted-foreground: 216 18% 40%;
+    --muted: 210 39% 94%;
+    --muted-foreground: 211 18% 43%;
 
-    --accent: 153 45% 92%;
-    --accent-foreground: 158 65% 25%;
+    --accent: 17 76% 95%;
+    --accent-foreground: 211 48% 34%;
 
     /* Đỏ #ef4444 */
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 64%;
     --destructive-foreground: 0 0% 100%;
 
     /* Xanh lá #22c55e */
-    --success: 142 71% 45%;
+    --success: 149 39% 49%;
     --success-foreground: 0 0% 100%;
 
-    --border: 214 30% 87%;
-    --input: 214 30% 87%;
-    --ring: 217 72% 29%;
+    --border: 211 35% 87%;
+    --input: 211 35% 87%;
+    --ring: 211 48% 50%;
 
     --radius: 1rem;
   }
 
   .dark {
-    --background: 220 52% 8%;
-    --foreground: 214 35% 94%;
-    --card: 220 42% 13%;
-    --card-foreground: 210 40% 98%;
-    --popover: 220 42% 13%;
-    --popover-foreground: 210 40% 98%;
-    --border: 218 31% 25%;
-    --input: 218 31% 25%;
-    --muted: 219 37% 17%;
-    --muted-foreground: 214 20% 70%;
-    --primary: 216 78% 59%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 219 37% 17%;
-    --secondary-foreground: 214 35% 94%;
-    --accent: 159 43% 19%;
-    --accent-foreground: 151 63% 78%;
-    --destructive: 0 84% 65%;
+    --background: 213 32% 11%;
+    --foreground: 210 30% 94%;
+    --card: 213 28% 15%;
+    --card-foreground: 210 30% 94%;
+    --popover: 213 28% 15%;
+    --popover-foreground: 210 30% 94%;
+    --border: 213 22% 27%;
+    --input: 213 22% 27%;
+    --muted: 213 24% 20%;
+    --muted-foreground: 210 16% 72%;
+    --primary: 213 77% 75%;
+    --primary-foreground: 211 43% 20%;
+    --primary-strong: 213 72% 82%;
+    --secondary: 17 52% 34%;
+    --secondary-foreground: 210 30% 94%;
+    --accent: 17 36% 24%;
+    --accent-foreground: 18 78% 84%;
+    --destructive: 0 72% 68%;
     --destructive-foreground: 0 0% 100%;
-    --success: 142 71% 50%;
+    --success: 149 39% 55%;
     --success-foreground: 0 0% 100%;
-    --ring: 216 78% 59%;
+    --ring: 211 68% 72%;
     --radius: 1rem;
   }
 
@@ -94,21 +96,24 @@
     padding-bottom: calc(90px + env(safe-area-inset-bottom));
     
     background-image: radial-gradient(ellipse at 10% 0%, hsl(var(--primary) / 0.08), transparent 38%),
-      radial-gradient(ellipse at 100% 18%, hsl(153 55% 45% / 0.06), transparent 34%);
+      radial-gradient(ellipse at 100% 18%, hsl(17 76% 82% / 0.12), transparent 34%);
   }
 }
 
 /* Shared finance UI tokens */
 .gradient-primary {
-  background: linear-gradient(135deg, #173d72 0%, #102b51 58%, #087f75 130%);
+  background: linear-gradient(135deg, #8db8f0 0%, #b9d3f4 100%);
+  color: hsl(var(--primary-foreground)) !important;
 }
 
 .gradient-income {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  background: linear-gradient(135deg, #9ed8b9 0%, #72bd94 100%);
+  color: #173c2c;
 }
 
 .gradient-expense {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, #f4aaaa 0%, #e98585 100%);
+  color: #542323;
 }
 
 /* Card style: Đổ bóng mềm */
@@ -116,7 +121,7 @@
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: 1.5rem;
-  box-shadow: 0 12px 32px -22px rgba(15, 35, 65, 0.38), 0 2px 8px -5px rgba(15, 35, 65, 0.2);
+  box-shadow: 0 12px 32px -22px rgba(57, 99, 148, 0.22), 0 2px 8px -5px rgba(57, 99, 148, 0.12);
 }
 
 .dark .card {
@@ -128,29 +133,38 @@
 }
 
 .card-hover:hover {
-  box-shadow: 0 18px 38px -20px rgba(15, 35, 65, 0.38);
+  box-shadow: 0 18px 38px -20px rgba(57, 99, 148, 0.26);
 }
 
 .surface-card {
   border: 1px solid hsl(var(--border));
   border-radius: 1.5rem;
   background: hsl(var(--card) / 0.92);
-  box-shadow: 0 12px 32px -22px rgba(15, 35, 65, 0.38), 0 2px 8px -5px rgba(15, 35, 65, 0.2);
+  box-shadow: 0 12px 32px -22px rgba(57, 99, 148, 0.22), 0 2px 8px -5px rgba(57, 99, 148, 0.12);
   backdrop-filter: blur(12px);
 }
 
 .soft-press {
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 180ms ease, transform 120ms ease;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 180ms ease, opacity 120ms ease;
   touch-action: manipulation;
 }
 
 .soft-press:active {
-  transform: scale(0.98);
+  opacity: 0.9;
+  box-shadow: 0 2px 8px hsl(var(--foreground) / 0.12);
 }
 
-:focus-visible {
+:focus-visible:not(input):not(select):not(textarea) {
   outline: 3px solid hsl(var(--ring) / 0.75);
   outline-offset: 3px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.22);
 }
 
 /* Fade in */

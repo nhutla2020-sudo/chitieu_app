@@ -1,6 +1,7 @@
 "use client";
-import { X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Portal } from "@/components/ui/Portal";
 
 interface Props {
@@ -36,7 +37,7 @@ export function BudgetForm({
     e.preventDefault();
     const num = parseInt(amount.replace(/[.,\s]/g, ""), 10);
     if (isNaN(num) || num <= 0) {
-      alert("Ngân sách phải lớn hơn 0");
+      toast.error("Ngân sách phải lớn hơn 0");
       return;
     }
     setSaving(true);
@@ -45,7 +46,7 @@ export function BudgetForm({
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Có lỗi khi lưu");
+      toast.error("Có lỗi khi lưu ngân sách");
     } finally {
       setSaving(false);
     }
@@ -119,7 +120,7 @@ export function BudgetForm({
                 disabled={saving}
                 className="gradient-primary soft-press min-h-12 flex-1 rounded-xl px-3 text-sm font-bold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {saving ? "Đang lưu..." : "Lưu"}
+                {saving ? <span className="flex items-center justify-center gap-2"><LoaderCircle size={16} className="animate-spin" /> Đang lưu...</span> : "Lưu"}
               </button>
             </div>
           </form>

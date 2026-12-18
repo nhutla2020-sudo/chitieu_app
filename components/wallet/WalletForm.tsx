@@ -178,7 +178,7 @@ export function WalletForm({ open, initial, onClose, onSave }: Props) {
                   className={[
                     "soft-press flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition",
                     type === t.value
-                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary-strong))]"
                       : "border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
                   ].join(" ")}
                 >

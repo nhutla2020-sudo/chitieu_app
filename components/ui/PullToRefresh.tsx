@@ -38,12 +38,12 @@ export function PullToRefresh({ onRefresh, children }: Props) {
             {refreshing ? (
               <RefreshCw
                 size={18}
-                className="animate-spin text-[hsl(var(--primary))]"
+                className="animate-spin text-[hsl(var(--primary-strong))]"
               />
             ) : (
               <ArrowDown
                 size={18}
-                className="text-[hsl(var(--primary))]"
+                className="text-[hsl(var(--primary-strong))]"
                 style={{
                   transform: `rotate(${progress >= 1 ? 180 : 0}deg)`,
                   transition: "transform 0.2s ease",

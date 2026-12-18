@@ -6,6 +6,7 @@ import { processOcrText, type PipelineResult } from "@/lib/ocr/pipeline";
 import { OcrReviewModal } from "@/components/ocr/OcrReviewModal";
 import { useTransactionStore } from "@/lib/store/transactions";
 import type { TransactionInput } from "@/lib/types";
+import { LoadingSpinner } from "@/components/ui/LoadingOverlay";
 
 function OcrPageInner() {
   const router = useRouter();
@@ -15,6 +16,11 @@ function OcrPageInner() {
 
   const [result, setResult] = useState<PipelineResult | null>(null);
   const [processed, setProcessed] = useState(false);
+
+  function navigateHome() {
+    window.dispatchEvent(new Event("app:navigation-start"));
+    router.push("/");
+  }
 
   useEffect(() => {
     load();
@@ -32,13 +38,13 @@ function OcrPageInner() {
 
   async function handleSave(input: TransactionInput, imageBase64: string) {
     await add(input, imageBase64 || undefined);
-    router.push("/");
+    navigateHome();
   }
 
   if (!processed) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-[hsl(var(--muted-foreground))]">Đang xử lý…</p>
+        <LoadingSpinner label="Đang xử lý dữ liệu..." />
       </main>
     );
   }
@@ -49,8 +55,8 @@ function OcrPageInner() {
         <div className="max-w-md rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 text-center">
           <p className="mb-4 text-sm">Không có dữ liệu để xử lý</p>
           <button
-            onClick={() => router.push("/")}
-            className="rounded-md bg-[hsl(var(--primary))] px-4 py-2 text-sm text-white"
+            onClick={navigateHome}
+            className="rounded-md bg-[hsl(var(--primary))] px-4 py-2 text-sm text-[hsl(var(--primary-foreground))]"
           >
             Đóng
           </button>
@@ -69,8 +75,8 @@ function OcrPageInner() {
             {result.reason}
           </p>
           <button
-            onClick={() => router.push("/")}
-            className="rounded-md bg-[hsl(var(--primary))] px-4 py-2 text-sm text-white"
+            onClick={navigateHome}
+            className="rounded-md bg-[hsl(var(--primary))] px-4 py-2 text-sm text-[hsl(var(--primary-foreground))]"
           >
             Đóng
           </button>
@@ -85,7 +91,7 @@ function OcrPageInner() {
         open={true}
         result={result.result ?? null}
         imageBase64={null}
-        onClose={() => router.push("/")}
+        onClose={navigateHome}
         onSave={handleSave}
       />
     </main>
@@ -97,7 +103,7 @@ export default function OcrPage() {
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center">
-          <p className="text-sm">Đang tải…</p>
+          <LoadingSpinner label="Đang tải dữ liệu..." />
         </main>
       }
     >

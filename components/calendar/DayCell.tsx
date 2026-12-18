@@ -82,8 +82,8 @@ export function DayCell({
     } else {
       // Hòa vốn
       displayAmount = `0`;
-      bgColor = "bg-sky-100 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800";
-      amountTextColor = "text-sky-900 dark:text-sky-200";
+      bgColor = "bg-blue-50 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900/60";
+      amountTextColor = "text-blue-900 dark:text-blue-200";
     }
   }
 
@@ -123,7 +123,7 @@ export function DayCell({
             thumbnail 
               ? "text-white drop-shadow-md" 
               : isToday 
-                ? "flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-white shadow-sm"
+                ? "flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-sm"
                 : "text-slate-800 dark:text-slate-100"
           )}
         >

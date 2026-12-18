@@ -44,14 +44,14 @@ export function BudgetCard({
   const statusColor = {
     safe: "text-green-600",
     warning: "text-yellow-600",
-    danger: "text-orange-600",
+    danger: "text-[#8A5545]",
     over: "text-red-600",
   }[status.status];
 
   const statusBg = {
     safe: "bg-green-500",
     warning: "bg-yellow-500",
-    danger: "bg-orange-500",
+    danger: "bg-[#F5C0AC]",
     over: "bg-red-500",
   }[status.status];
 
@@ -66,7 +66,7 @@ export function BudgetCard({
         <button
           onClick={onEdit}
           type="button"
-          className="soft-press flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
+          className="soft-press flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
         >
           Sửa
         </button>

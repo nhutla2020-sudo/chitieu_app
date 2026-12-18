@@ -212,7 +212,7 @@ export default function SettingsPage() {
           <label className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {theme === "dark" ? (
-                <Moon size={18} className="text-teal-500" />
+                <Moon size={18} className="text-[hsl(var(--primary-strong))]" />
               ) : (
                 <Sun size={18} className="text-yellow-500" />
               )}
@@ -228,7 +228,7 @@ export default function SettingsPage() {
               className={[
                 "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors",
                 theme === "dark"
-                  ? "bg-emerald-600"
+                  ? "bg-emerald-400"
                   : "bg-[hsl(var(--muted-foreground))]/40",
               ].join(" ")}
             >
@@ -259,7 +259,7 @@ export default function SettingsPage() {
                 setEditingWallet(null);
                 setWalletFormOpen(true);
               }}
-              className="soft-press min-h-11 rounded-xl bg-[hsl(var(--primary))] px-3 text-sm font-semibold text-white shadow-sm hover:brightness-110"
+              className="soft-press min-h-11 rounded-xl bg-[hsl(var(--primary))] px-3 text-sm font-semibold text-[hsl(var(--primary-foreground))] shadow-sm hover:brightness-105"
             >
               + Thêm ví
             </button>
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                     setEditingWallet(w);
                     setWalletFormOpen(true);
                   }}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                  className="soft-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
                   aria-label="Sửa ví"
                 >
                   <Pencil size={14} />
@@ -321,7 +321,7 @@ export default function SettingsPage() {
               type="button"
               className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              <><Download size={17} className="text-[hsl(var(--primary))]" /> Xuất mã Code (Sao lưu toàn bộ)</>
+              <><Download size={17} className="text-[hsl(var(--primary-strong))]" /> Xuất mã Code (Sao lưu toàn bộ)</>
             </button>
             <button
               onClick={() => {
@@ -331,7 +331,7 @@ export default function SettingsPage() {
               type="button"
               className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              <><Upload size={17} className="text-[hsl(var(--primary))]" /> Nhập mã Code (Khôi phục toàn bộ)</>
+              <><Upload size={17} className="text-[hsl(var(--primary-strong))]" /> Nhập mã Code (Khôi phục toàn bộ)</>
             </button>
             
             <button
@@ -339,7 +339,7 @@ export default function SettingsPage() {
               type="button"
               className="soft-press flex min-h-12 w-full items-center gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
-              <><FileSpreadsheet size={17} className="text-[hsl(var(--primary))]" /> Xuất CSV (Excel)</>
+              <><FileSpreadsheet size={17} className="text-[hsl(var(--primary-strong))]" /> Xuất CSV (Excel)</>
             </button>
             <button
               onClick={handleClearAll}
@@ -406,7 +406,7 @@ export default function SettingsPage() {
                   />
                   <button
                     onClick={handleCopy}
-                    className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-teal-600 px-2 py-1 text-xs font-medium text-white hover:opacity-90"
+                    className="gradient-primary soft-press absolute bottom-2 right-2 flex min-h-10 items-center gap-1 rounded-xl px-3 py-1 text-xs font-semibold text-white hover:brightness-105"
                   >
                     {copied ? <Check size={12} /> : <Copy size={12} />}
                     {copied ? "Đã copy" : "Copy"}
@@ -423,11 +423,11 @@ export default function SettingsPage() {
                   value={importCode}
                   onChange={(e) => setImportCode(e.target.value)}
                   placeholder="Dán mã code vào đây..."
-                  className="h-24 w-full resize-none rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-2 text-[10px] font-mono text-[hsl(var(--foreground))] focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="h-24 w-full resize-none rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-3 text-[10px] font-mono text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]/35"
                 />
                 <button
                   onClick={handleImport}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white hover:opacity-90"
+                  className="gradient-primary soft-press flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl py-2 text-sm font-semibold text-white hover:brightness-105"
                 >
                   <ClipboardPaste size={16} />
                   Khôi phục toàn bộ

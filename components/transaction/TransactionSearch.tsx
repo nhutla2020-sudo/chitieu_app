@@ -58,12 +58,13 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
         aria-label="Tìm giao dịch"
         className="soft-press flex min-h-11 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 text-sm font-semibold text-[hsl(var(--foreground))] shadow-md transition hover:border-[hsl(var(--primary))]/40 hover:bg-[hsl(var(--muted))]"
       >
-        <Search size={17} className="text-[hsl(var(--primary))]" />
+        <Search size={17} className="text-[hsl(var(--primary-strong))]" />
         <span>Tìm kiếm</span>
       </button>
 
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Tìm giao dịch">
-        <div className="space-y-3 px-4 pb-4">
+        <div className="flex h-full min-h-0 flex-col gap-2 px-4 pb-1">
+          <div className="shrink-0 space-y-2">
           <label className="sr-only" htmlFor="transaction-search-query">
             Tìm theo ghi chú, danh mục hoặc ngân hàng
           </label>
@@ -120,7 +121,7 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
             </select>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex min-h-8 items-center justify-between">
             <p className="text-xs text-[hsl(var(--muted-foreground))]">{results.length} kết quả</p>
             {(query || typeFilter !== "all" || categoryFilter !== "all" || walletFilter !== "all") && (
               <button
@@ -131,11 +132,12 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
                   setCategoryFilter("all");
                   setWalletFilter("all");
                 }}
-                className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
+                className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
               >
                 Xóa bộ lọc
               </button>
             )}
+          </div>
           </div>
 
           {results.length === 0 ? (
@@ -145,7 +147,7 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
               description="Thử đổi từ khóa hoặc bộ lọc"
             />
           ) : (
-            <ul className="max-h-[45dvh] space-y-1.5 overflow-y-auto overscroll-contain">
+            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain">
               {results.map((transaction) => (
                 <li
                   key={transaction.id}
@@ -160,7 +162,7 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
                       {transaction.source === "ocr" && <><span>·</span><Camera size={11} aria-label="Được quét bằng OCR" /></>}
                     </p>
                   </div>
-                  <span className={transaction.type === "income" ? "shrink-0 text-sm font-semibold text-green-600 dark:text-green-400" : transaction.type === "expense" ? "shrink-0 text-sm font-semibold text-red-600 dark:text-red-400" : "shrink-0 text-sm font-semibold text-blue-600 dark:text-blue-400"}>
+                  <span className={transaction.type === "income" ? "shrink-0 text-sm font-semibold text-green-600 dark:text-green-400" : transaction.type === "expense" ? "shrink-0 text-sm font-semibold text-red-600 dark:text-red-400" : "shrink-0 text-sm font-semibold text-[hsl(var(--primary-strong))]"}>
                     {transaction.type === "income" ? "+" : transaction.type === "expense" ? "-" : ""}{formatVND(transaction.amount)}
                   </span>
                 </li>

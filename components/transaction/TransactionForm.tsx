@@ -237,36 +237,12 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
 
   return (
     <BottomSheet open={open} onClose={onClose} title={initial ? "Sửa giao dịch" : "Thêm giao dịch"}>
-      <form onSubmit={handleSubmit} className="space-y-5 px-4 pb-5">
-        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-1.5">
-          {(["expense", "income"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setType(item)}
-              className={`soft-press min-h-12 rounded-xl text-sm font-semibold transition ${
-                type === item
-                  ? item === "expense"
-                    ? "bg-[hsl(var(--primary))] text-white shadow-md"
-                    : "bg-emerald-700 text-white shadow-md"
-                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-              }`}
-            >
-              {item === "expense" ? "Chi tiêu" : "Thu nhập"}
-            </button>
-          ))}
-        </div>
-        {legacyTransfer && (
-          <p className="rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
-            Giao dịch chuyển khoản cũ được giữ nguyên loại khi lưu.
-          </p>
-        )}
-
-        <div>
+      <form onSubmit={handleSubmit} className="flex h-full min-h-0 flex-col px-4 pb-1">
+        <div className="shrink-0 bg-[hsl(var(--card))] pb-2 pt-1">
           <label htmlFor="transaction-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
             BAO NHIÊU?
           </label>
-          <div className="flex items-center rounded-[1.35rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-4 focus-within:ring-[hsl(var(--primary))]/10">
+          <div className="flex items-center rounded-[1.35rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
             <input
               id="transaction-amount"
               type="text"
@@ -275,7 +251,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
               placeholder="0"
-              className="min-w-0 flex-1 border-0 bg-transparent py-4 text-4xl font-bold tracking-tight outline-none focus:ring-0"
+              className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-3xl font-bold tracking-tight outline-none focus:ring-0"
               aria-describedby="transaction-total-preview"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
@@ -285,6 +261,30 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
           </p>
         </div>
 
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-1.5">
+          {(["expense", "income"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setType(item)}
+              className={`soft-press min-h-10 rounded-xl text-sm font-semibold transition ${
+                type === item
+                  ? item === "expense"
+                    ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md"
+                    : "bg-emerald-100 text-emerald-900 shadow-md ring-1 ring-emerald-200"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              }`}
+            >
+              {item === "expense" ? "Chi tiêu" : "Thu nhập"}
+            </button>
+          ))}
+        </div>
+        {legacyTransfer && (
+          <p className="rounded-xl bg-[hsl(var(--accent))] px-3 py-2 text-xs text-[hsl(var(--accent-foreground))]">
+            Giao dịch chuyển khoản cũ được giữ nguyên loại khi lưu.
+          </p>
+        )}
         <section>
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
@@ -293,7 +293,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
             <button
               type="button"
               onClick={() => setCustomizeOpen((value) => !value)}
-              className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary))] hover:bg-[hsl(var(--accent))]"
+              className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
             >
               {customizeOpen ? "Ẩn tùy biến" : "+ Tùy biến"}
             </button>
@@ -310,7 +310,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
                   aria-pressed={active}
                   className={`soft-press flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition ${
                     active
-                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/8 text-[hsl(var(--primary))] ring-1 ring-[hsl(var(--primary))]/25"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/8 text-[hsl(var(--primary-strong))] ring-1 ring-[hsl(var(--primary))]/25"
                       : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                   }`}
                 >
@@ -389,7 +389,10 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
           </button>
         )}
 
-        <div className="grid grid-cols-4 gap-2">
+        </div>
+
+        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
@@ -399,9 +402,9 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
                 type="button"
                 onClick={() => appendKey(key)}
                 aria-label={isDelete ? "Xóa ký tự cuối" : key}
-                className={`soft-press flex min-h-12 items-center justify-center rounded-2xl text-lg font-semibold transition ${
+                className={`soft-press flex min-h-10 items-center justify-center rounded-xl text-lg font-semibold transition ${
                   isOperator
-                    ? "border border-sky-200 bg-sky-100 text-sky-900 dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-200"
+                    ? "border border-[hsl(var(--primary))]/20 bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]"
                     : isDelete
                     ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200"
                     : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"
@@ -417,10 +420,11 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
         <button
           type="submit"
           disabled={saving}
-          className="gradient-primary soft-press min-h-14 w-full rounded-2xl px-4 text-base font-bold text-white shadow-lg shadow-blue-950/20 disabled:cursor-not-allowed disabled:opacity-50"
+          className="gradient-primary soft-press min-h-12 w-full rounded-2xl px-4 text-base font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : type === "income" ? "Lưu Thu Nhập" : "Lưu Chi Tiêu"}
         </button>
+        </div>
       </form>
     </BottomSheet>
   );

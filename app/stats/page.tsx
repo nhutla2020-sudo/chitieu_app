@@ -15,8 +15,9 @@ import { formatVND, formatDateVN } from "@/lib/format"; // ✅ Thêm formatDateV
 import { getCategoryName } from "@/lib/ocr/categoryMapper"; // ✅ Thêm getCategoryName
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TransactionSearch } from "@/components/transaction/TransactionSearch";
+import { LoadingSpinner } from "@/components/ui/LoadingOverlay";
 
-const COLORS = ["#176b87", "#22886b", "#c08736", "#bf5364", "#5c6fc2", "#8b65a5", "#3476a8", "#77934a", "#c16b42"];
+const COLORS = ["#3B6FA8", "#8DB8F0", "#F5C0AC", "#6E9CCF", "#D99C82", "#AFC9E8", "#B77E69", "#7397BD", "#E7B7A3"];
 
 export default function StatsPage() {
   const transactions = useTransactionStore((s) => s.transactions);
@@ -175,8 +176,8 @@ export default function StatsPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-[hsl(var(--muted-foreground))]">Đang tải…</p>
+      <main className="flex min-h-screen items-center justify-center bg-[hsl(var(--background))]">
+        <LoadingSpinner label="Đang tải thống kê..." className="text-sm" />
       </main>
     );
   }
@@ -236,7 +237,7 @@ export default function StatsPage() {
           {expense > 0 && (
             <div className="grid grid-cols-2 gap-2">
               <div className="surface-card flex items-center gap-3 p-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]">
                   <Activity size={16} />
                 </div>
                 <div>
@@ -245,7 +246,7 @@ export default function StatsPage() {
                 </div>
               </div>
               <div className="surface-card flex items-center gap-3 p-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5C0AC]/35 text-[#8A5545] dark:bg-[#F5C0AC]/15 dark:text-[#F5C0AC]">
                   <CalendarDays size={16} />
                 </div>
                 <div>
@@ -287,7 +288,7 @@ export default function StatsPage() {
           {/* Biểu đồ tròn: Cơ cấu chi tiêu */}
           <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 shadow-sm">
             <h3 className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
-              <PieIcon size={16} className="text-teal-500" /> Cơ cấu chi tiêu
+              <PieIcon size={16} className="text-[hsl(var(--primary-strong))]" /> Cơ cấu chi tiêu
             </h3>
             {pieData.length === 0 ? (
               <EmptyState icon={<PieIcon size={20} />} title="Chưa có chi tiêu" description="Thêm giao dịch để xem biểu đồ" />
@@ -346,7 +347,7 @@ export default function StatsPage() {
 <div className="surface-card p-4 sm:p-5">
   <div className="mb-4 flex items-center justify-between">
     <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
-      <TrendingUp size={16} className="text-teal-500" /> So sánh chi tiêu
+      <TrendingUp size={16} className="text-[hsl(var(--primary-strong))]" /> So sánh chi tiêu
     </h3>
     <span className="text-[10px] text-[hsl(var(--muted-foreground))]">Tháng này vs Tháng trước</span>
   </div>
@@ -382,7 +383,7 @@ export default function StatsPage() {
         <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} iconType="circle" iconSize={8} />
 
         {/* Chỉ còn cột Chi tiêu tháng này */}
-        <Bar dataKey="Chi tiêu" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={16} />
+          <Bar dataKey="Chi tiêu" fill="#E98585" radius={[4, 4, 0, 0]} maxBarSize={16} />
 
         {/* Đường Chi tháng trước: mảnh, đứt nét */}
         <Line
@@ -403,7 +404,7 @@ export default function StatsPage() {
           {/* Thống kê theo ví */}
           <div className="surface-card p-4 sm:p-5">
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--foreground))]">
-              <Wallet size={16} className="text-orange-500" /> Thống kê theo Ví
+                <Wallet size={16} className="text-[hsl(var(--primary-strong))]" /> Thống kê theo Ví
             </h3>
             <div className="space-y-2">
               {walletStats.length === 0 && (
@@ -412,7 +413,7 @@ export default function StatsPage() {
               {walletStats.map((w) => (
                 <div key={w.id} className="flex items-center justify-between rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/65 p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]">
                       <Wallet size={16} />
                     </div>
                     <div>

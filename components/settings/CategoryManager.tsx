@@ -135,7 +135,7 @@ export function CategoryManager() {
                   <button
                     type="button"
                     onClick={() => startEdit(cat.id, cat.name)}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                    className="soft-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
                   >
                     <Pencil size={14} />
                   </button>
@@ -166,7 +166,7 @@ export function CategoryManager() {
         <button
           type="button"
           onClick={handleAdd}
-          className="flex items-center gap-1 rounded-md bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700"
+          className="gradient-primary soft-press flex min-h-11 items-center gap-1 rounded-xl px-4 py-2 text-sm font-semibold text-white hover:brightness-105"
         >
           <Plus size={14} /> Thêm
         </button>

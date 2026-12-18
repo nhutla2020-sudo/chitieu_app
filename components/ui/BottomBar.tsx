@@ -38,7 +38,7 @@ export function BottomBar() {
                   className={clsx(
                     "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-colors sm:text-xs",
                     active
-                      ? "bg-[hsl(var(--primary))] text-white shadow-md shadow-blue-950/15"
+                      ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-blue-950/10"
                       : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
                   )}
                 >
@@ -54,7 +54,7 @@ export function BottomBar() {
               className={clsx(
                 "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-colors sm:text-xs",
                 isInvoiceActive
-                  ? "bg-[hsl(var(--primary))] text-white shadow-md shadow-blue-950/15"
+                  ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-blue-950/10"
                   : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
               )}
             >
@@ -75,7 +75,7 @@ export function BottomBar() {
                   className={clsx(
                     "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-colors sm:text-xs",
                     active
-                      ? "bg-[hsl(var(--primary))] text-white shadow-md shadow-blue-950/15"
+                      ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md shadow-blue-950/10"
                       : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
                   )}
                 >

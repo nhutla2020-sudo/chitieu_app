@@ -96,7 +96,7 @@ export function DayDetailPanel({
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   {t.time} · {getCategoryName(t.category)}
                   {t.source === "ocr" && (
-                    <span className="inline-flex items-center gap-0.5 ml-1 text-blue-500">
+                    <span className="inline-flex items-center gap-0.5 ml-1 text-[hsl(var(--primary-strong))]">
                       <Camera size={10} /> OCR
                     </span>
                   )}
@@ -112,7 +112,7 @@ export function DayDetailPanel({
                     ? "text-green-600 dark:text-green-400"
                     : t.type === "expense"
                     ? "text-red-600 dark:text-red-400"
-                    : "text-blue-600 dark:text-blue-400",
+                    : "text-[hsl(var(--primary-strong))]",
                 ].join(" ")}
               >
                 {t.type === "income" ? "+" : t.type === "expense" ? "-" : ""}

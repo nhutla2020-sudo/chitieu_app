@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { LoanForm } from "@/components/loan/LoanForm";
+import { LoadingSpinner } from "@/components/ui/LoadingOverlay";
 import { MonthlyBillForm } from "@/components/invoice/MonthlyBillForm";
 import { formatDateVN, formatVND } from "@/lib/format";
 import { useLoanStore } from "@/lib/store/loans";
@@ -115,7 +116,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
           <button
             type="button"
             onClick={mode === "bills" ? openNewBill : openNewLoan}
-            className="gradient-primary soft-press flex min-h-12 shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-semibold text-white shadow-lg shadow-blue-950/20 hover:brightness-110"
+            className="gradient-primary soft-press flex min-h-12 shrink-0 items-center gap-1.5 rounded-2xl px-4 text-sm font-semibold text-white shadow-lg shadow-blue-950/10 hover:brightness-105"
           >
             <Plus size={17} /> Thêm
           </button>
@@ -127,7 +128,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
             role="tab"
             aria-selected={mode === "bills"}
             onClick={() => setMode("bills")}
-            className={`soft-press flex min-h-12 items-center justify-center gap-2 rounded-[1rem] px-2 text-sm transition-colors ${mode === "bills" ? "bg-[hsl(var(--card))] font-bold text-[hsl(var(--primary))] shadow-md" : "font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"}`}
+            className={`soft-press flex min-h-12 items-center justify-center gap-2 rounded-[1rem] px-2 text-sm transition-colors ${mode === "bills" ? "bg-[hsl(var(--card))] font-bold text-[hsl(var(--primary-strong))] shadow-md" : "font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"}`}
           >
             <Clock3 size={17} aria-hidden="true" />
             <span>Hóa đơn định kỳ</span>
@@ -137,7 +138,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
             role="tab"
             aria-selected={mode === "loans"}
             onClick={() => setMode("loans")}
-            className={`soft-press flex min-h-12 items-center justify-center gap-2 rounded-[1rem] px-2 text-sm transition-colors ${mode === "loans" ? "bg-[hsl(var(--card))] font-bold text-[hsl(var(--primary))] shadow-md" : "font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"}`}
+            className={`soft-press flex min-h-12 items-center justify-center gap-2 rounded-[1rem] px-2 text-sm transition-colors ${mode === "loans" ? "bg-[hsl(var(--card))] font-bold text-[hsl(var(--primary-strong))] shadow-md" : "font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"}`}
           >
             <PenLine size={17} aria-hidden="true" />
             <span>Sổ ghi nợ</span>
@@ -158,10 +159,10 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
             </section>
 
             {billsLoading ? (
-              <p className="py-10 text-center text-sm text-[hsl(var(--muted-foreground))]">Đang tải…</p>
+              <LoadingSpinner label="Đang tải hóa đơn..." className="justify-center py-10 text-sm" />
             ) : sortedBills.length === 0 ? (
               <section className="rounded-2xl border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card))] px-5 py-10 text-center">
-                <ReceiptText size={28} className="mx-auto mb-3 text-teal-600 dark:text-teal-400" />
+                <ReceiptText size={28} className="mx-auto mb-3 text-[hsl(var(--primary-strong))]" />
                 <h2 className="font-semibold text-[hsl(var(--foreground))]">Chưa có hóa đơn</h2>
                 <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Thêm hóa đơn định kỳ và theo dõi tổng tiền từng tháng.</p>
               </section>
@@ -170,7 +171,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
                 {sortedBills.map((bill) => (
                   <li key={bill.id} className="surface-card p-4 transition-shadow hover:shadow-lg">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]">
                         <ReceiptText size={19} />
                       </div>
                       <button type="button" onClick={() => { setEditingBill(bill); setBillFormOpen(true); }} className="min-w-0 flex-1 text-left">
@@ -200,19 +201,19 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
             <section className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm">
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">Đang cho mượn</p>
-                <p className="mt-1 truncate text-lg font-bold text-orange-700 dark:text-orange-300">{formatVND(lentTotal)}</p>
+                <p className="mt-1 truncate text-lg font-bold text-[#8A5545] dark:text-[#F5C0AC]">{formatVND(lentTotal)}</p>
               </div>
               <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 shadow-sm">
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">Đang đi mượn</p>
-                <p className="mt-1 truncate text-lg font-bold text-blue-700 dark:text-blue-300">{formatVND(borrowedTotal)}</p>
+                <p className="mt-1 truncate text-lg font-bold text-[#8A5545] dark:text-[#F5C0AC]">{formatVND(borrowedTotal)}</p>
               </div>
             </section>
 
             {loansLoading ? (
-              <p className="py-10 text-center text-sm text-[hsl(var(--muted-foreground))]">Đang tải…</p>
+              <LoadingSpinner label="Đang tải sổ ghi nợ..." className="justify-center py-10 text-sm" />
             ) : sortedLoans.length === 0 ? (
               <section className="rounded-2xl border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card))] px-5 py-10 text-center">
-                <HandCoins size={28} className="mx-auto mb-3 text-teal-600 dark:text-teal-400" />
+                <HandCoins size={28} className="mx-auto mb-3 text-[hsl(var(--primary-strong))]" />
                 <h2 className="font-semibold text-[hsl(var(--foreground))]">Chưa có khoản ghi nợ</h2>
                 <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Ghi lại khoản cho mượn hoặc đi mượn để tiện theo dõi.</p>
               </section>
@@ -223,7 +224,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
                   return (
                       <li key={loan.id} className="surface-card p-4 transition-shadow hover:shadow-lg">
                       <div className="flex items-start gap-3">
-                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${lending ? "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300" : "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"}`}>
+                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${lending ? "bg-[#F5C0AC]/25 text-[#8A5545] dark:bg-[#F5C0AC]/10 dark:text-[#F5C0AC]" : "bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200"}`}>
                           {lending ? <ArrowUpRight size={20} /> : <ArrowDownLeft size={20} />}
                         </div>
                         <button type="button" onClick={() => { setEditingLoan(loan); setLoanFormOpen(true); }} className="min-w-0 flex-1 text-left">
@@ -232,7 +233,7 @@ export function BillingWorkspace({ initialMode }: BillingWorkspaceProps) {
                               <p className="truncate text-sm font-semibold text-[hsl(var(--foreground))]">{loan.person}</p>
                               <p className="text-xs text-[hsl(var(--muted-foreground))]">{lending ? "Cho mượn" : "Đi mượn"} · {formatDateVN(loan.date)}</p>
                             </div>
-                            <span className={`shrink-0 text-sm font-bold ${lending ? "text-orange-700 dark:text-orange-300" : "text-blue-700 dark:text-blue-300"}`}>{formatVND(loan.amount)}</span>
+                            <span className={`shrink-0 text-sm font-bold ${lending ? "text-[#8A5545] dark:text-[#F5C0AC]" : "text-blue-800 dark:text-blue-200"}`}>{formatVND(loan.amount)}</span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[hsl(var(--muted-foreground))]">
                             {loan.dueDate && <span className="inline-flex items-center gap-1"><CalendarDays size={12} /> Hạn {formatDateVN(loan.dueDate)}</span>}

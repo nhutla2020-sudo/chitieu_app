@@ -15,7 +15,7 @@ interface MonthlyBillFormProps {
 }
 
 const SUGGESTIONS = ["Tiền điện", "Tiền nước", "Tiền nhà", "Internet", "Apple Music", "Netflix"];
-const KEYPAD = ["1", "2", "3", "+", "4", "5", "6", "−", "7", "8", "9", "×", "000", "0", ".", "÷"];
+const KEYPAD = ["1", "2", "3", "+", "4", "5", "6", "−", "7", "8", "9", "×", "000", "0", "delete", "÷"];
 
 function currentMonthKey(): string {
   const date = new Date();
@@ -69,7 +69,6 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
   const loadWallets = useWalletStore((state) => state.load);
   const [title, setTitle] = useState("");
   const [expression, setExpression] = useState("");
-  const [keypadOpen, setKeypadOpen] = useState(false);
   const [month, setMonth] = useState(currentMonthKey);
   const [paymentDay, setPaymentDay] = useState("1");
   const [walletId, setWalletId] = useState("");
@@ -83,7 +82,6 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
     void loadWallets();
     setTitle(initial?.title ?? "");
     setExpression(initial ? String(initial.total) : "");
-    setKeypadOpen(false);
     setMonth(initial?.month ?? currentMonthKey());
     setPaymentDay(String(initial?.paymentDay ?? 1));
     setWalletId(initial?.walletId ?? "");
@@ -139,45 +137,47 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
     }
   }
 
-  const inputClass = "w-full rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-3 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-4 focus:ring-[hsl(var(--primary))]/10";
+  const inputClass = "w-full min-h-10 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-2 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary))]/15";
   const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
 
   return (
     <BottomSheet open={open} onClose={onClose} title={initial ? "Sửa hóa đơn định kỳ" : "Thêm hóa đơn hàng tháng"}>
-      <form onSubmit={submit} className="space-y-5 px-4 pb-5">
-        <label className="block space-y-1.5 text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
+      <form onSubmit={submit} className="flex h-full min-h-0 flex-col px-4 pb-1">
+        <div className="shrink-0 space-y-1.5 bg-[hsl(var(--card))] pb-2 pt-1">
+        <label className="block space-y-1 text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
           TÊN HÓA ĐƠN
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ví dụ: Tiền điện" className={inputClass} autoFocus />
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ví dụ: Tiền điện" className={inputClass} />
         </label>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto py-0.5">
           {SUGGESTIONS.map((suggestion) => (
-            <button key={suggestion} type="button" onClick={() => setTitle(suggestion)} className={`soft-press min-h-10 rounded-full border px-3 text-xs font-semibold transition ${title === suggestion ? "border-emerald-700 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200" : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:border-emerald-500 hover:text-emerald-800 dark:hover:text-emerald-200"}`}>
+            <button key={suggestion} type="button" onClick={() => setTitle(suggestion)} className={`soft-press min-h-8 shrink-0 rounded-full border px-3 text-[11px] font-semibold transition ${title === suggestion ? "border-[hsl(var(--primary))] bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--primary))]/50 hover:text-[hsl(var(--primary-strong))]"}`}>
               {suggestion}
             </button>
           ))}
         </div>
 
-        <div>
-          <label htmlFor="monthly-bill-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">BAO NHIÊU?</label>
-          <div className="flex items-center rounded-[1.35rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-4 focus-within:ring-[hsl(var(--primary))]/10">
+        <div className="shrink-0">
+          <label htmlFor="monthly-bill-amount" className="mb-0.5 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">BAO NHIÊU?</label>
+          <div className="flex items-center rounded-[1.2rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
             <input
               id="monthly-bill-amount"
               type="text"
               inputMode="none"
               value={expression}
-              onFocus={() => setKeypadOpen(true)}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
               placeholder="0"
-              className="min-w-0 flex-1 border-0 bg-transparent py-4 text-4xl font-bold tracking-tight outline-none focus:ring-0"
+              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight outline-none focus:ring-0"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
           </div>
-          <p className="mt-1 min-h-4 text-right text-xs text-slate-500">{total !== null && /[+−×÷]/.test(expression) ? `= ${formatVND(Math.round(total))}` : " "}</p>
+          <p className="mt-0.5 min-h-3 text-right text-[11px] text-slate-500">{total !== null && /[+−×÷]/.test(expression) ? `= ${formatVND(Math.round(total))}` : " "}</p>
+        </div>
         </div>
 
-        <section className="surface-card space-y-3 p-4">
-          <h3 className="text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">LỊCH THANH TOÁN HÀNG THÁNG</h3>
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <section className="surface-card space-y-2 rounded-2xl p-3">
+          <h3 className="text-[10px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">LỊCH THANH TOÁN HÀNG THÁNG</h3>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
               BẮT ĐẦU TỪ THÁNG
@@ -207,27 +207,28 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
 
         <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
           GHI CHÚ <span className="font-normal">(tùy chọn)</span>
-          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Thêm ghi chú..." className={`${inputClass} resize-none`} />
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={1} placeholder="Thêm ghi chú..." className={`${inputClass} resize-none`} />
         </label>
+        </div>
 
-        {keypadOpen && (
-          <div className="grid grid-cols-4 gap-2" aria-label="Bàn phím số">
+        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+          <div className="grid grid-cols-4 gap-1.5" aria-label="Bàn phím số">
             {KEYPAD.map((key) => {
               const isOperator = ["+", "−", "×", "÷"].includes(key);
+              const isDelete = key === "delete";
               return (
-                <button key={key} type="button" onClick={() => pressKey(key)} className={`soft-press flex min-h-12 items-center justify-center rounded-2xl text-lg font-semibold ${isOperator ? "border border-sky-200 bg-sky-100 text-sky-900 dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"}`}>
-                  {key}
+                <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-9 items-center justify-center rounded-xl text-lg font-semibold ${isOperator ? "border border-[hsl(var(--primary))]/20 bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"}`}>
+                  {isDelete ? <Delete size={18} /> : key}
                 </button>
               );
             })}
-            <button type="button" onClick={() => pressKey("delete")} aria-label="Xóa ký tự cuối" className="soft-press col-span-4 flex min-h-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200"><Delete size={20} /></button>
           </div>
-        )}
 
-        {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
-        <button type="submit" disabled={saving} className="gradient-primary soft-press min-h-14 w-full rounded-2xl px-4 text-base font-bold text-white shadow-lg shadow-blue-950/20 disabled:cursor-not-allowed disabled:opacity-50">
-          {saving ? "Đang lưu..." : "Lưu hóa đơn"}
-        </button>
+          {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-1.5 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
+          <button type="submit" disabled={saving} className="gradient-primary soft-press min-h-11 w-full rounded-2xl px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50">
+            {saving ? "Đang lưu..." : "Lưu hóa đơn"}
+          </button>
+        </div>
       </form>
     </BottomSheet>
   );
