@@ -144,7 +144,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
   return (
     <BottomSheet open={open} onClose={onClose} title={initial ? "Sửa hóa đơn định kỳ" : "Thêm hóa đơn hàng tháng"}>
       <form onSubmit={submit} className="flex h-full min-h-0 flex-col px-4 pb-1">
-        <div className="shrink-0 space-y-1.5 bg-[hsl(var(--card))] pb-2 pt-1">
+        <div className="shrink-0 space-y-1 bg-[hsl(var(--card))] pb-2 pt-1">
         <label className="block space-y-1 text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
           TÊN HÓA ĐƠN
           <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ví dụ: Tiền điện" onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={inputClass} />
@@ -168,7 +168,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
               placeholder="0"
-              onFocus={() => setKeypadOpen(true)} className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight outline-none focus:ring-0"
+              onFocus={() => setKeypadOpen(true)} className="min-w-0 flex-1 border-0 bg-transparent py-2 text-2xl font-bold tracking-tight outline-none focus:ring-0"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
           </div>
@@ -176,8 +176,8 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
         </div>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
-        <section className="surface-card space-y-2 rounded-2xl p-3">
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain py-1">
+        <section className="surface-card space-y-1.5 rounded-2xl p-2">
           <h3 className="text-[10px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">LỊCH THANH TOÁN HÀNG THÁNG</h3>
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
@@ -194,7 +194,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
           </div>
         </section>
 
-        <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/60 px-3 shadow-sm">
+        <label className="flex min-h-10 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/60 px-3 shadow-sm">
           <Wallet size={17} className="shrink-0 text-slate-500" />
           <span className="shrink-0 text-xs font-medium text-[hsl(var(--muted-foreground))]">Ví / Tài khoản</span>
           <select value={walletId} onChange={(event) => setWalletId(event.target.value)} aria-label="Ví hoặc tài khoản thanh toán" className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none">
@@ -212,13 +212,13 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
         </label>
         </div>
 
-        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
-          <div className="grid grid-cols-4 gap-1.5" aria-label="Bàn phím số">
+        <div className="shrink-0 space-y-1 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+          <div className="grid grid-cols-4 gap-1" aria-label="Bàn phím số">
             {keypadOpen && KEYPAD.map((key) => {
               const isOperator = ["+", "−", "×", "÷"].includes(key);
               const isDelete = key === "delete";
               return (
-                <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-9 items-center justify-center rounded-xl text-lg font-semibold ${isOperator ? "border border-[hsl(var(--primary))]/20 bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"}`}>
+                <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-11 items-center justify-center rounded-xl text-base font-semibold ${isOperator ? "border border-[hsl(var(--primary))]/20 bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--border))]"}`}>
                   {isDelete ? <Delete size={18} /> : key}
                 </button>
               );

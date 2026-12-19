@@ -120,7 +120,7 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
           </div>
         </label>
 
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain py-1">
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-1.5">
           {(["lent", "borrowed"] as const).map((value) => {
             const selected = direction === value;
@@ -142,20 +142,20 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
           NGƯỜI LIÊN QUAN
           <input value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Tên người" onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={inputClass} />
         </label>
-        <div className="grid min-w-0 grid-cols-2 gap-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
             NGÀY
-            <span className="relative block min-w-0 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+            <span className="relative block h-10 w-full min-w-0 box-border overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
               <CalendarDays size={14} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
-              <span className="pointer-events-none flex min-h-10 items-center pl-9 text-xs text-[hsl(var(--foreground))]">{date.split("-").reverse().join("/")}</span>
-              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" />
+              <span className="pointer-events-none flex h-full min-w-0 items-center overflow-hidden pl-9 text-xs text-[hsl(var(--foreground))]">{date.split("-").reverse().join("/")}</span>
+              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 z-10 box-border h-full w-full min-w-0 max-w-full cursor-pointer overflow-hidden opacity-0" />
             </span>
           </label>
           <label className="block min-w-0 space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
             ĐẾN HẠN
-            <span className="relative block min-w-0 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
-              <span className={`pointer-events-none flex min-h-10 items-center px-2 text-xs ${dueDate ? "text-[hsl(var(--foreground))]" : "text-[hsl(var(--muted-foreground))]"}`}>{dueDate ? dueDate.split("-").reverse().join("/") : "dd/mm/yyyy"}</span>
-              <input type="date" value={dueDate} min={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDueDate(event.target.value)} aria-label="Ngày đến hạn" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" />
+            <span className="relative block h-10 w-full min-w-0 box-border overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+              <span className={`pointer-events-none flex h-full min-w-0 items-center overflow-hidden px-2 text-xs ${dueDate ? "text-[hsl(var(--foreground))]" : "text-[hsl(var(--muted-foreground))]"}`}>{dueDate ? dueDate.split("-").reverse().join("/") : "Chọn ngày"}</span>
+              <input type="date" value={dueDate} min={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDueDate(event.target.value)} aria-label="Ngày đến hạn" className="absolute inset-0 z-10 box-border h-full w-full min-w-0 max-w-full cursor-pointer overflow-hidden opacity-0" />
             </span>
           </label>
         </div>
@@ -173,7 +173,7 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
         </div>
 
         <div className="shrink-0 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
-        {keypadOpen && <div className="mb-2 grid grid-cols-4 gap-1.5" aria-label="Bàn phím số">{KEYPAD.map((key) => <button key={key} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setAmount((current) => { if (key === "delete") return current.slice(0, -1); if (/[+−×÷]/.test(key)) return !current || /[+−×÷]$/.test(current) ? current : `${current}${key}`; return `${current}${key}`; })} aria-label={key === "delete" ? "Xóa ký tự cuối" : key} className="soft-press flex min-h-9 items-center justify-center rounded-xl bg-[hsl(var(--muted))] text-base font-semibold text-[hsl(var(--foreground))]">{key === "delete" ? <Delete size={17} /> : key}</button>)}</div>}
+        {keypadOpen && <div className="mb-2 grid grid-cols-4 gap-1" aria-label="Bàn phím số">{KEYPAD.map((key) => <button key={key} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setAmount((current) => { if (key === "delete") return current.slice(0, -1); if (/[+−×÷]/.test(key)) return !current || /[+−×÷]$/.test(current) ? current : `${current}${key}`; return `${current}${key}`; })} aria-label={key === "delete" ? "Xóa ký tự cuối" : key} className="soft-press flex min-h-11 items-center justify-center rounded-xl bg-[hsl(var(--muted))] text-base font-semibold text-[hsl(var(--foreground))]">{key === "delete" ? <Delete size={17} /> : key}</button>)}</div>}
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
         <button type="submit" disabled={saving} className="gradient-primary soft-press min-h-11 w-full rounded-2xl text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50">
           {saving ? "Đang lưu..." : initial ? "Lưu thay đổi" : "Lưu khoản mượn"}

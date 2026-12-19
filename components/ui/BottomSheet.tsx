@@ -52,16 +52,16 @@ export function BottomSheet({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={`flex h-[75vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-[0_-18px_60px_rgba(57,99,148,0.20)] ${className}`}
+          className={`flex h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] border border-b-0 border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-[0_-18px_60px_rgba(57,99,148,0.20)] ${className}`}
           style={{
-            height: "75vh",
-            maxHeight: "75dvh",
+            height: "90dvh",
+            maxHeight: "90dvh",
           }}
           onMouseDown={(event) => event.stopPropagation()}
           onTouchStart={(event) => event.stopPropagation()}
         >
           <div className="z-10 shrink-0 border-b border-[hsl(var(--border))]/70 bg-[hsl(var(--card))]/95 px-4 pb-2 pt-2 backdrop-blur-xl">
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[hsl(var(--muted-foreground))]/30" />
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[hsl(var(--muted-foreground))]/30" />
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold">{title}</h2>
               <button

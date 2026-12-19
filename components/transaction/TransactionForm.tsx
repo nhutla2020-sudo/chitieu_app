@@ -22,7 +22,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { CategoryManager } from "@/components/settings/CategoryManager";
 import { toDateKey } from "@/lib/format";
 import { useWalletStore } from "@/lib/store/wallets";
 import { useTransactionStore } from "@/lib/store/transactions";
@@ -138,7 +137,6 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
   const [time, setTime] = useState(nowTime);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
-  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [walletId, setWalletId] = useState("");
   const [walletTouched, setWalletTouched] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -159,7 +157,6 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
     setTime(initial?.time ?? (initial ? "00:00" : nowTime()));
     setNote(initial?.note ?? "");
     setNoteOpen(Boolean(initial?.note));
-    setCustomizeOpen(false);
     setWalletId(initial?.walletId ?? "");
     setWalletTouched(Boolean(initial?.walletId));
     setSaving(false);
@@ -258,7 +255,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
               placeholder="0"
-              className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-3xl font-bold tracking-tight outline-none focus:ring-0"
+              className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-2xl font-bold tracking-tight outline-none focus:ring-0"
               aria-describedby="transaction-total-preview"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
@@ -268,7 +265,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
           </p>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain py-1">
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))] p-1.5">
           {(["expense", "income"] as const).map((item) => (
             <button
@@ -297,15 +294,8 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
             <h3 className="text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
               HẠNG MỤC {type === "expense" ? "CHI TIÊU" : "THU NHẬP"}
             </h3>
-            <button
-              type="button"
-              onClick={() => setCustomizeOpen((value) => !value)}
-              className="soft-press min-h-10 rounded-xl px-2 text-xs font-semibold text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
-            >
-              {customizeOpen ? "Ẩn tùy biến" : "+ Tùy biến"}
-            </button>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1">
             {currentCategories.map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? Ellipsis;
               const active = category === item.id;
@@ -315,7 +305,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
                   type="button"
                   onClick={() => setCategory(item.id)}
                   aria-pressed={active}
-                  className={`soft-press flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition ${
+                  className={`soft-press flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center transition ${
                     active
                       ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/8 text-[hsl(var(--primary-strong))] ring-1 ring-[hsl(var(--primary))]/25"
                       : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
@@ -329,31 +319,26 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
               );
             })}
           </div>
-          {customizeOpen && (
-            <div className="mt-3 max-h-44 overflow-y-auto rounded-2xl border border-slate-200 p-3 dark:border-slate-700">
-              <CategoryManager />
-            </div>
-          )}
         </section>
 
-        <div className="grid min-w-0 grid-cols-2 gap-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <label className="block min-w-0 space-y-1 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
             NGÀY
-            <span className="relative flex min-h-12 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+            <span className="relative flex min-h-10 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
               <CalendarDays size={17} className="shrink-0 text-slate-500" />
               <span className="min-w-0 truncate">{date.split("-").reverse().join("/")}</span>
-              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
+              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 box-border h-full w-full min-w-0 max-w-full cursor-pointer overflow-hidden opacity-0" />
             </span>
           </label>
           <label className="block min-w-0 space-y-1 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
             GIỜ
-            <span className="flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+            <span className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
               <input type="time" value={time} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch (HH:mm)" className="w-full min-w-0 bg-transparent text-sm outline-none focus:ring-0" />
             </span>
           </label>
         </div>
 
-        <label className="flex min-h-12 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 shadow-sm">
+        <label className="flex min-h-10 items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 shadow-sm">
           <Wallet size={17} className="shrink-0 text-slate-500" />
           <span className="shrink-0 text-xs font-medium text-slate-500">Ví / Tài khoản</span>
           <select
@@ -401,8 +386,8 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
 
         </div>
 
-        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="shrink-0 space-y-1 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+        <div className="grid grid-cols-4 gap-1">
           {keypadOpen && KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
@@ -412,7 +397,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
                 type="button"
                 onClick={() => appendKey(key)}
                 aria-label={isDelete ? "Xóa ký tự cuối" : key}
-                className={`soft-press flex min-h-10 items-center justify-center rounded-xl text-lg font-semibold transition ${
+                className={`soft-press flex min-h-11 items-center justify-center rounded-xl text-base font-semibold transition ${
                   isOperator
                     ? "border border-[hsl(var(--primary))]/20 bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]"
                     : isDelete
@@ -430,7 +415,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
         <button
           type="submit"
           disabled={saving}
-          className="gradient-primary soft-press min-h-12 w-full rounded-2xl px-4 text-base font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50"
+          className="gradient-primary soft-press min-h-11 w-full rounded-2xl px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : type === "income" ? "Lưu Thu Nhập" : "Lưu Chi Tiêu"}
         </button>

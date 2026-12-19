@@ -236,7 +236,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
               inputMode="none"
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
-              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] outline-none focus:ring-0"
+              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-2xl font-bold tracking-tight text-[hsl(var(--foreground))] outline-none focus:ring-0"
               aria-label="Số tiền được nhận dạng"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
@@ -246,7 +246,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           </p>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-1">
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain py-1">
         <p className="text-[11px] text-slate-500">
           Độ tin cậy: <span className={confidencePct >= 80 ? "font-semibold text-emerald-600" : confidencePct >= 60 ? "font-semibold text-amber-600" : "font-semibold text-rose-600"}>{confidencePct}%</span>
         </p>
@@ -267,7 +267,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           <h3 className="mb-2 text-[11px] font-bold tracking-[0.12em] text-slate-500">
             HẠNG MỤC {type === "expense" ? "CHI TIÊU" : "THU NHẬP"}
           </h3>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 gap-1">
             {currentCategories.map((item) => {
               const Icon = CATEGORY_ICONS[item.id] ?? Ellipsis;
               const active = category === item.id;
@@ -277,7 +277,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
                   type="button"
                   onClick={() => setCategory(item.id)}
                   aria-pressed={active}
-                  className={`soft-press flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center transition ${active ? "border-[hsl(var(--primary))] bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] ring-1 ring-[hsl(var(--ring))]/30" : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}
+                  className={`soft-press flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center transition ${active ? "border-[hsl(var(--primary))] bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] ring-1 ring-[hsl(var(--ring))]/30" : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}
                 >
                   <Icon size={19} aria-hidden="true" />
                   <span className="line-clamp-2 text-[10px] font-medium leading-tight">
@@ -290,20 +290,20 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           </div>
         </section>
 
-        <div className="grid min-w-0 grid-cols-2 gap-2">
-          <label className="relative flex min-h-12 min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+          <label className="relative flex min-h-10 min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <CalendarDays size={17} className="shrink-0 text-slate-500" />
             <span className="truncate">{date.split("-").reverse().join("/")} {fieldIcon("date")}</span>
-            <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
+            <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 box-border h-full w-full min-w-0 max-w-full cursor-pointer overflow-hidden opacity-0" />
           </label>
-          <label className="flex min-h-12 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+          <label className="flex min-h-10 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <span className="text-xs font-semibold text-slate-500">GIỜ</span>
             <input type="time" value={time} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch" className="w-full min-w-0 flex-1 bg-transparent text-sm outline-none focus:ring-0" />
             {fieldIcon("time")}
           </label>
         </div>
 
-        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 dark:border-slate-700">
+        <label className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 dark:border-slate-700">
           <Wallet size={17} className="shrink-0 text-slate-500" />
           <span className="shrink-0 text-xs font-medium text-slate-500">Ví / Tài khoản</span>
           <select
@@ -341,20 +341,20 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
 
         </div>
 
-        <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="shrink-0 space-y-1 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+        <div className="grid grid-cols-4 gap-1">
           {keypadOpen && KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
             return (
-              <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-9 items-center justify-center rounded-xl text-lg font-semibold ${isOperator ? "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"}`}>
+              <button key={key} type="button" onClick={() => pressKey(key)} aria-label={isDelete ? "Xóa ký tự cuối" : key} className={`soft-press flex min-h-11 items-center justify-center rounded-xl text-base font-semibold ${isOperator ? "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : isDelete ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" : "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"}`}>
                 {isDelete ? "⌫" : key}
               </button>
             );
           })}
         </div>
 
-        <button type="button" onClick={handleSave} disabled={saving} className="gradient-primary soft-press min-h-11 w-full rounded-2xl px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:opacity-50">
+        <button type="button" onClick={handleSave} disabled={saving} className="gradient-primary soft-press min-h-10 w-full rounded-2xl px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:opacity-50">
           {saving ? <span className="flex items-center justify-center gap-2"><LoaderCircle size={18} className="animate-spin" /> Đang lưu...</span> : "Lưu giao dịch"}
         </button>
         </div>

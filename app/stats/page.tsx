@@ -167,8 +167,11 @@ export default function StatsPage() {
 
   // 6. Top 5 giao dịch lớn nhất
   const topTransactions = useMemo(() => {
-    return [...transactions].sort((a, b) => b.amount - a.amount).slice(0, 5);
-  }, [transactions]);
+    return monthly
+      .filter((transaction) => transaction.type === "expense")
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 5);
+  }, [monthly]);
 
   // ==========================================
 
@@ -264,22 +267,20 @@ export default function StatsPage() {
             </h3>
             <div className="space-y-2">
               {topTransactions.length === 0 && (
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Chưa có giao dịch nào.</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">Chưa có giao dịch chi tiêu trong tháng này.</p>
               )}
               {topTransactions.map((t, index) => (
                 <div key={t.id} className="flex items-center justify-between rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/65 p-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white ${index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-slate-400' : index === 2 ? 'bg-amber-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
                       {index + 1}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-[hsl(var(--foreground))]">{t.note || "(Không ghi chú)"}</p>
-                      <p className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatDateVN(t.date)} · {getCategoryName(t.category)}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[hsl(var(--foreground))]">{t.note?.trim() || getCategoryName(t.category)}</p>
+                      <p className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatDateVN(t.date)} · {t.time || "00:00"}</p>
                     </div>
                   </div>
-                  <span className={`text-sm font-bold ${t.type === "income" ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
-                    {t.type === "income" ? "+" : "-"}{formatVND(t.amount)}
-                  </span>
+                  <span className="shrink-0 pl-2 text-sm font-bold text-red-600 dark:text-red-400">-{formatVND(t.amount)}</span>
                 </div>
               ))}
             </div>

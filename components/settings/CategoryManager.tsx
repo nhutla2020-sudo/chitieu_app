@@ -60,7 +60,7 @@ export function CategoryManager() {
   }
 
   return (
-    <div className="surface-card rounded-3xl p-4">
+    <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">
           Quản lý danh mục
@@ -82,7 +82,7 @@ export function CategoryManager() {
             <li
               key={cat.id}
               // ✅ Sửa màu nền và viền cho thẻ
-              className="flex min-h-14 items-center gap-3 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))]/55 p-2.5"
+              className="flex min-h-14 items-center gap-3 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/80 p-2.5"
             >
               <div
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
@@ -135,6 +135,7 @@ export function CategoryManager() {
                   <button
                     type="button"
                     onClick={() => startEdit(cat.id, cat.name)}
+                    aria-label={`Sửa danh mục ${cat.name}`}
                     className="soft-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[hsl(var(--primary-strong))] hover:bg-[hsl(var(--accent))]"
                   >
                     <Pencil size={14} />
@@ -143,6 +144,7 @@ export function CategoryManager() {
                     <button
                       type="button"
                       onClick={() => handleDelete(cat.id, cat.name)}
+                      aria-label={`Xóa danh mục ${cat.name}`}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                     >
                       <Trash2 size={14} />
