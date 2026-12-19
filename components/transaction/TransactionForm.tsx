@@ -135,6 +135,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
   const [expression, setExpression] = useState("");
   const [category, setCategory] = useState("an_uong");
   const [date, setDate] = useState(defaultDate ?? toDateKey(new Date()));
+  const [time, setTime] = useState(nowTime);
   const [note, setNote] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -142,6 +143,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
   const [walletTouched, setWalletTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [keypadOpen, setKeypadOpen] = useState(true);
 
   const cashWalletId = wallets.find((wallet) => wallet.type === "cash")?.id ?? "";
   const currentCategories = useMemo(() => availableCategories(categories, type), [categories, type]);
@@ -154,6 +156,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
     setExpression(initial ? String(initial.amount) : "");
     setCategory(initial?.category ?? "an_uong");
     setDate(initial?.date ?? defaultDate ?? toDateKey(new Date()));
+    setTime(initial?.time ?? (initial ? "00:00" : nowTime()));
     setNote(initial?.note ?? "");
     setNoteOpen(Boolean(initial?.note));
     setCustomizeOpen(false);
@@ -199,6 +202,10 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
       setError("Vui lòng chọn ngày");
       return;
     }
+    if (!time) {
+      setError("Vui lòng chọn giờ");
+      return;
+    }
     if (total === null || !Number.isFinite(total)) {
       setError("Biểu thức chưa hợp lệ");
       return;
@@ -217,7 +224,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
         amount,
         category,
         date,
-        time: initial?.time ?? nowTime(),
+        time,
         note: note.trim() || undefined,
         method: initial?.method ?? getMethodForWallet(selectedWallet),
         walletId: walletId || undefined,
@@ -242,7 +249,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
           <label htmlFor="transaction-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
             BAO NHIÊU?
           </label>
-          <div className="flex items-center rounded-[1.35rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
+          <div className="flex items-center rounded-[1.35rem] border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <input
               id="transaction-amount"
               type="text"
@@ -329,17 +336,20 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
           )}
         </section>
 
-        <div>
-          <label className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm">
-            <CalendarDays size={17} className="shrink-0 text-slate-500" />
-            <span className="truncate">{date}</span>
-            <input
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-              aria-label="Chọn ngày giao dịch"
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
+        <div className="grid min-w-0 grid-cols-2 gap-2">
+          <label className="block min-w-0 space-y-1 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+            NGÀY
+            <span className="relative flex min-h-12 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+              <CalendarDays size={17} className="shrink-0 text-slate-500" />
+              <span className="min-w-0 truncate">{date.split("-").reverse().join("/")}</span>
+              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
+            </span>
+          </label>
+          <label className="block min-w-0 space-y-1 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+            GIỜ
+            <span className="flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm shadow-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+              <input type="time" value={time} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch (HH:mm)" className="w-full min-w-0 bg-transparent text-sm outline-none focus:ring-0" />
+            </span>
           </label>
         </div>
 
@@ -353,7 +363,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
               setWalletId(event.target.value);
             }}
             aria-label="Ví hoặc tài khoản giao dịch"
-            className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
+            onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
           >
             <option value="">Không chọn ví</option>
             {walletId && !wallets.some((wallet) => wallet.id === walletId) && (
@@ -376,7 +386,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
               onChange={(event) => setNote(event.target.value)}
               placeholder="Thêm ghi chú..."
               rows={2}
-              className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none"
+              onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none"
             />
           </label>
         ) : (
@@ -393,7 +403,7 @@ export function TransactionForm({ open, onClose, onSave, initial, defaultDate }:
 
         <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
         <div className="grid grid-cols-4 gap-1.5">
-          {KEYPAD.map((key) => {
+          {keypadOpen && KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
             return (

@@ -119,6 +119,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
   const [walletId, setWalletId] = useState("");
   const [walletTouched, setWalletTouched] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [keypadOpen, setKeypadOpen] = useState(true);
   const [saving, setSaving] = useState(false);
   const currentCategories = useMemo(() => getCategories(categories, type === "income"), [categories, type]);
   const total = evaluateExpression(expression);
@@ -133,7 +134,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
     setExpression(result.amount ? String(result.amount) : "");
     setCategory(result.category);
     setDate(result.date);
-    setTime(result.time);
+    setTime(result.time || "00:00");
     setNote("");
     setNoteOpen(false);
     setWalletId("");
@@ -228,7 +229,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           <label htmlFor="ocr-amount" className="mb-1 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
             SỐ TIỀN {fieldIcon("amount")}
           </label>
-          <div className="flex items-center rounded-2xl border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
+          <div className="flex items-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <input
               id="ocr-amount"
               type="text"
@@ -289,15 +290,15 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
           </div>
         </section>
 
-        <div className="grid grid-cols-2 gap-1.5">
-          <label className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700">
+        <div className="grid min-w-0 grid-cols-2 gap-2">
+          <label className="relative flex min-h-12 min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <CalendarDays size={17} className="shrink-0 text-slate-500" />
-            <span className="truncate">{date} {fieldIcon("date")}</span>
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
+            <span className="truncate">{date.split("-").reverse().join("/")} {fieldIcon("date")}</span>
+            <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
-          <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700">
+          <label className="flex min-h-12 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]/65 px-3 text-sm transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <span className="text-xs font-semibold text-slate-500">GIỜ</span>
-            <input type="time" value={time} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            <input type="time" value={time} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setTime(event.target.value)} aria-label="Giờ giao dịch" className="w-full min-w-0 flex-1 bg-transparent text-sm outline-none focus:ring-0" />
             {fieldIcon("time")}
           </label>
         </div>
@@ -312,7 +313,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
               setWalletId(event.target.value);
             }}
             aria-label="Ví hoặc tài khoản giao dịch"
-            className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
+            onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className="min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none"
           >
             <option value="">Không chọn ví</option>
             {walletId && !wallets.some((wallet) => wallet.id === walletId) && (
@@ -330,7 +331,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
         {noteOpen ? (
           <label className="flex items-start gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
             <StickyNote size={17} className="mt-1 shrink-0 text-slate-500" />
-            <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Thêm ghi chú..." className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none" />
+            <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Thêm ghi chú..." onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none" />
           </label>
         ) : (
           <button type="button" onClick={() => setNoteOpen(true)} className="flex min-h-9 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900">
@@ -342,7 +343,7 @@ export function OcrReviewModal({ open, result, imageBase64, onClose, onSave }: O
 
         <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
         <div className="grid grid-cols-4 gap-1.5">
-          {KEYPAD.map((key) => {
+          {keypadOpen && KEYPAD.map((key) => {
             const isOperator = ["÷", "×", "−", "+"].includes(key);
             const isDelete = key === "delete";
             return (

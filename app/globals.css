@@ -72,6 +72,19 @@
     @apply border-border;
   }
 
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: #8DB8F0;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     background-color: hsl(var(--background));

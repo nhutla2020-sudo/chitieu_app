@@ -48,7 +48,7 @@ export function TransactionSearch({ transactions, categories }: TransactionSearc
   }, [transactions, query, typeFilter, categoryFilter, walletFilter, categories]);
 
   const inputClass =
-    "w-full min-h-12 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-2.5 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[hsl(var(--primary))] focus:outline-none focus:ring-4 focus:ring-[hsl(var(--ring))]/15";
+    "w-full min-h-12 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-2.5 text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:border-[#8DB8F0] focus:bg-[#8DB8F0]/10 focus:outline-none focus:ring-0";
 
   return (
     <>

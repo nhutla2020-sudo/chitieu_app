@@ -75,6 +75,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [keypadOpen, setKeypadOpen] = useState(true);
   const total = evaluateExpression(expression);
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
     }
   }
 
-  const inputClass = "w-full min-h-10 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-2 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary))]/15";
+  const inputClass = "w-full min-h-10 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-2 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-0";
   const selectedWallet = wallets.find((wallet) => wallet.id === walletId);
 
   return (
@@ -146,7 +147,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
         <div className="shrink-0 space-y-1.5 bg-[hsl(var(--card))] pb-2 pt-1">
         <label className="block space-y-1 text-[11px] font-bold tracking-[0.12em] text-[hsl(var(--muted-foreground))]">
           TÊN HÓA ĐƠN
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ví dụ: Tiền điện" className={inputClass} />
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ví dụ: Tiền điện" onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={inputClass} />
         </label>
 
         <div className="no-scrollbar flex gap-2 overflow-x-auto py-0.5">
@@ -159,7 +160,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
 
         <div className="shrink-0">
           <label htmlFor="monthly-bill-amount" className="mb-0.5 block text-[11px] font-bold tracking-[0.14em] text-[hsl(var(--muted-foreground))]">BAO NHIÊU?</label>
-          <div className="flex items-center rounded-[1.2rem] border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
+          <div className="flex items-center rounded-[1.2rem] border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-4 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
             <input
               id="monthly-bill-amount"
               type="text"
@@ -167,7 +168,7 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
               value={expression}
               onChange={(event) => setExpression(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))}
               placeholder="0"
-              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight outline-none focus:ring-0"
+              onFocus={() => setKeypadOpen(true)} className="min-w-0 flex-1 border-0 bg-transparent py-2 text-3xl font-bold tracking-tight outline-none focus:ring-0"
             />
             <span className="text-xl font-semibold text-slate-500">đ</span>
           </div>
@@ -183,12 +184,12 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
               BẮT ĐẦU TỪ THÁNG
               <span className="relative block">
                 <CalendarDays size={17} className="pointer-events-none absolute left-3 top-3.5 text-slate-500" />
-                <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} className={`${inputClass} pl-10`} />
+                <input type="month" value={month} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setMonth(event.target.value)} className={`${inputClass} pl-10`} />
               </span>
             </label>
             <label className="space-y-1 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
               NGÀY ĐẾN HẠN
-              <input type="number" min="1" max="31" value={paymentDay} onChange={(event) => setPaymentDay(event.target.value)} className={inputClass} />
+              <input type="number" min="1" max="31" value={paymentDay} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setPaymentDay(event.target.value)} className={inputClass} />
             </label>
           </div>
         </section>
@@ -207,13 +208,13 @@ export function MonthlyBillForm({ open, onClose, onSave, initial }: MonthlyBillF
 
         <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
           GHI CHÚ <span className="font-normal">(tùy chọn)</span>
-          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={1} placeholder="Thêm ghi chú..." className={`${inputClass} resize-none`} />
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={1} placeholder="Thêm ghi chú..." onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={`${inputClass} resize-none`} />
         </label>
         </div>
 
         <div className="shrink-0 space-y-1.5 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
           <div className="grid grid-cols-4 gap-1.5" aria-label="Bàn phím số">
-            {KEYPAD.map((key) => {
+            {keypadOpen && KEYPAD.map((key) => {
               const isOperator = ["+", "−", "×", "÷"].includes(key);
               const isDelete = key === "delete";
               return (

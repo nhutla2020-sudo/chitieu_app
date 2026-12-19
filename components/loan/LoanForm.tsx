@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, Delete } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { toDateKey } from "@/lib/format";
 import type { LoanDirection, LoanRecord } from "@/lib/types";
@@ -13,7 +13,47 @@ interface LoanFormProps {
   initial?: LoanRecord | null;
 }
 
-const inputClass = "w-full min-h-10 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 py-1.5 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary))]/15";
+const inputClass = "w-full min-w-0 min-h-10 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-2 py-1.5 text-sm text-[hsl(var(--foreground))] outline-none transition focus:border-[#8DB8F0] focus:bg-[#8DB8F0]/10 focus:ring-0";
+const KEYPAD = ["1", "2", "3", "÷", "4", "5", "6", "×", "7", "8", "9", "−", "000", "0", "delete", "+"] as const;
+
+function parseAmount(source: string): number {
+  const tokens = source.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  if (!tokens || !/^[\d.+*/-]+$/.test(tokens)) return NaN;
+  let index = 0;
+  const number = () => {
+    let sign = 1;
+    if (tokens[index] === "+" || tokens[index] === "-") {
+      if (tokens[index++] === "-") sign = -1;
+    }
+    const start = index;
+    while (index < tokens.length && /[\d.]/.test(tokens[index])) index++;
+    const value = tokens.slice(start, index);
+    if (!value || (value.match(/\./g) ?? []).length > 1) throw new Error("Invalid number");
+    return sign * Number(value);
+  };
+  const term = () => {
+    let value = number();
+    while (tokens[index] === "*" || tokens[index] === "/") {
+      const operator = tokens[index++];
+      const next = number();
+      if (operator === "/" && next === 0) throw new Error("Division by zero");
+      value = operator === "*" ? value * next : value / next;
+    }
+    return value;
+  };
+  try {
+    let value = term();
+    while (index < tokens.length) {
+      const operator = tokens[index++];
+      if (operator !== "+" && operator !== "-") return NaN;
+      const next = term();
+      value = operator === "+" ? value + next : value - next;
+    }
+    return value;
+  } catch {
+    return NaN;
+  }
+}
 
 export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
   const [direction, setDirection] = useState<LoanDirection>("lent");
@@ -25,6 +65,7 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
   const [status, setStatus] = useState<"open" | "settled">("open");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [keypadOpen, setKeypadOpen] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -37,11 +78,12 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
     setStatus(initial?.status ?? "open");
     setSaving(false);
     setError("");
+    setKeypadOpen(true);
   }, [open, initial]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const parsedAmount = Number(amount.replace(/[^\d]/g, ""));
+    const parsedAmount = parseAmount(amount);
     if (!person.trim()) return setError("Nhập tên người liên quan");
     if (!Number.isSafeInteger(parsedAmount) || parsedAmount <= 0) return setError("Số tiền phải lớn hơn 0");
     if (!date || (dueDate && dueDate < date)) return setError("Ngày đến hạn cần bằng hoặc sau ngày giao dịch");
@@ -72,8 +114,8 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
       <form onSubmit={submit} className="flex h-full min-h-0 flex-col px-4 pb-1">
         <label className="block shrink-0 space-y-1 bg-[hsl(var(--card))] pb-2 pt-1 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
           SỐ TIỀN
-          <div className="flex items-center rounded-2xl border-2 border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 transition focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary))]/15">
-            <input inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ""))} placeholder="0" className="min-w-0 flex-1 bg-transparent py-2 text-2xl font-bold text-[hsl(var(--foreground))] outline-none" />
+          <div className="flex items-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 px-3 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+            <input inputMode="none" value={amount} onFocus={() => setKeypadOpen(true)} onChange={(event) => setAmount(event.target.value.replace(/[^\d.+*/×÷−-]/g, ""))} placeholder="0" className="min-w-0 flex-1 bg-transparent py-2 text-2xl font-bold text-[hsl(var(--foreground))] outline-none focus:ring-0" aria-label="Số tiền" />
             <span className="text-sm font-semibold text-slate-500">đ</span>
           </div>
         </label>
@@ -98,19 +140,23 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
 
         <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
           NGƯỜI LIÊN QUAN
-          <input value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Tên người" className={inputClass} />
+          <input value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Tên người" onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={inputClass} />
         </label>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid min-w-0 grid-cols-2 gap-2">
           <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
             NGÀY
-            <span className="relative block">
+            <span className="relative block min-w-0 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
               <CalendarDays size={14} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
-              <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className={`${inputClass} pl-9 text-xs`} />
+              <span className="pointer-events-none flex min-h-10 items-center pl-9 text-xs text-[hsl(var(--foreground))]">{date.split("-").reverse().join("/")}</span>
+              <input type="date" value={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDate(event.target.value)} aria-label="Ngày giao dịch" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" />
             </span>
           </label>
-          <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+          <label className="block min-w-0 space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
             ĐẾN HẠN
-            <input type="date" value={dueDate} min={date} onChange={(event) => setDueDate(event.target.value)} className={`${inputClass} text-xs`} />
+            <span className="relative block min-w-0 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/45 transition focus-within:border-[#8DB8F0] focus-within:bg-[#8DB8F0]/10">
+              <span className={`pointer-events-none flex min-h-10 items-center px-2 text-xs ${dueDate ? "text-[hsl(var(--foreground))]" : "text-[hsl(var(--muted-foreground))]"}`}>{dueDate ? dueDate.split("-").reverse().join("/") : "dd/mm/yyyy"}</span>
+              <input type="date" value={dueDate} min={date} onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} onChange={(event) => setDueDate(event.target.value)} aria-label="Ngày đến hạn" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" />
+            </span>
           </label>
         </div>
         <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
@@ -122,11 +168,12 @@ export function LoanForm({ open, onClose, onSave, initial }: LoanFormProps) {
         </label>
         <label className="block space-y-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
           GHI CHÚ
-          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={1} placeholder="Tùy chọn" className={`${inputClass} resize-none`} />
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={1} placeholder="Tùy chọn" onFocus={() => setKeypadOpen(false)} onBlur={() => setKeypadOpen(true)} className={`${inputClass} resize-none`} />
         </label>
         </div>
 
         <div className="shrink-0 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] pt-2">
+        {keypadOpen && <div className="mb-2 grid grid-cols-4 gap-1.5" aria-label="Bàn phím số">{KEYPAD.map((key) => <button key={key} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setAmount((current) => { if (key === "delete") return current.slice(0, -1); if (/[+−×÷]/.test(key)) return !current || /[+−×÷]$/.test(current) ? current : `${current}${key}`; return `${current}${key}`; })} aria-label={key === "delete" ? "Xóa ký tự cuối" : key} className="soft-press flex min-h-9 items-center justify-center rounded-xl bg-[hsl(var(--muted))] text-base font-semibold text-[hsl(var(--foreground))]">{key === "delete" ? <Delete size={17} /> : key}</button>)}</div>}
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
         <button type="submit" disabled={saving} className="gradient-primary soft-press min-h-11 w-full rounded-2xl text-sm font-bold text-white shadow-lg shadow-blue-950/10 disabled:cursor-not-allowed disabled:opacity-50">
           {saving ? "Đang lưu..." : initial ? "Lưu thay đổi" : "Lưu khoản mượn"}

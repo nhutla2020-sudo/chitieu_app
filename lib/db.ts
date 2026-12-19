@@ -1,5 +1,5 @@
 import { get, set, del, keys, clear } from "idb-keyval";
-import type { LoanRecord, MonthlyBill, Transaction, Wallet } from "./types";
+import { isTimeKey, type LoanRecord, type MonthlyBill, type Transaction, type Wallet } from "./types";
 import * as walletStorage from "./wallets";
 
 const TX_KEY = "transactions";
@@ -12,7 +12,12 @@ const MONTHLY_BILL_KEY = "monthly-bills";
 // ================== GIAO DỊCH ==================
 export async function getAllTransactions(): Promise<Transaction[]> {
   const data = await get<Transaction[]>(TX_KEY);
-  return data ?? [];
+  // Older IndexedDB rows may not contain a time. Give them a stable, safe
+  // display value while preserving the rest of each record unchanged.
+  return (data ?? []).map((transaction) => ({
+    ...transaction,
+    time: isTimeKey(transaction.time) ? transaction.time : "00:00",
+  }));
 }
 
 export async function saveAllTransactions(txs: Transaction[]): Promise<void> {
