@@ -1,6 +1,6 @@
 "use client";
 import { clsx } from "clsx";
-import { Camera, Plus, Wallet, Moon, Sun, RefreshCcw, TrendingUp } from "lucide-react";
+import { Camera, Plus, Wallet, Moon, Sun, RefreshCcw, TrendingUp, Eye, EyeOff } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { TransactionForm } from "@/components/transaction/TransactionForm";
@@ -70,7 +70,8 @@ export default function HomePage() {
   const [ocrImage, setOcrImage] = useState<string | null>(null);
   const [ocrReviewOpen, setOcrReviewOpen] = useState(false);
   const [budgetFormOpen, setBudgetFormOpen] = useState(false);
-  const [showWallets, setShowWallets] = useState(false);
+  const [activeWalletId, setActiveWalletId] = useState<string | null>(null);
+  const [hideWalletList, setHideWalletList] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -320,31 +321,44 @@ export default function HomePage() {
           {/* Content kéo lên đè header */}
           <div className="mx-auto -mt-10 max-w-2xl pb-1 space-y-3 px-3 relative z-10">
             {/* Ví */}
-            <div className="card p-3">
-              <button
-                type="button"
-                onClick={() => setShowWallets((v) => !v)}
-                className="flex w-full items-center justify-between"
-              >
-                <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                  Ví ({wallets.length})
-                </p>
-                <span className="text-xs text-[hsl(var(--primary-strong))]">
-                  {showWallets ? "Ẩn" : "Xem"}
-                </span>
-              </button>
-
-              {showWallets && (
-                <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                  {wallets.map((w) => (
-                    <div key={w.id} className="w-[150px] shrink-0">
-                      <WalletCard wallet={w} transactions={transactions} />
-                    </div>
-                  ))}
+            <section className="relative space-y-2 overflow-hidden rounded-[22px] border border-[#8DB8F0]/20 bg-gradient-to-br from-white to-[#F0F5FA] p-3 shadow-[0_12px_28px_-24px_rgba(36,59,83,0.55)]">
+              <header className="flex items-center justify-between gap-3 px-0.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold tracking-tight text-[#243B53] dark:text-[hsl(var(--foreground))]">Ví / tài khoản</h2>
+                    <p className="mt-0.5 truncate text-xs text-[hsl(var(--muted-foreground))]">{wallets.length} ví</p>
+                  </div>
                 </div>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setHideWalletList((hidden) => !hidden)}
+                  aria-label={`${hideWalletList ? "Hiện" : "Ẩn"} danh sách ví`}
+                  aria-expanded={!hideWalletList}
+                  aria-controls="home-wallet-list"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#365B88] transition-colors hover:bg-[#8DB8F0]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8DB8F0] dark:text-[#B9D3F4]"
+                >
+                  {hideWalletList ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                </button>
+              </header>
 
+              <div id="home-wallet-list" className={clsx(hideWalletList && "hidden", "no-scrollbar -mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1")}>
+                  {wallets.length > 0 ? wallets.map((wallet) => (
+                    <div key={wallet.id} className="w-[min(42vw,160px)] max-w-[160px] shrink-0 snap-start">
+                      <WalletCard
+                        wallet={wallet}
+                        transactions={transactions}
+                        active={activeWalletId === wallet.id}
+                        onSelect={() => setActiveWalletId(wallet.id)}
+                        compact
+                      />
+                    </div>
+                  )) : (
+                    <p className="rounded-2xl border border-dashed border-[hsl(var(--border))] bg-white/80 px-4 py-4 text-xs text-[hsl(var(--muted-foreground))]">
+                      Chưa có ví. Thêm ví trong phần Cài đặt.
+                    </p>
+                  )}
+              </div>
+            </section>
             {/* Ngân sách */}
             {currentMonthBudget ? (
               <BudgetCard
