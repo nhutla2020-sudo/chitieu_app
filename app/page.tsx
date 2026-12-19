@@ -449,14 +449,14 @@ export default function HomePage() {
       </PullToRefresh>
 
       {/* FAB group */}
-      <div className="fixed bottom-26 right-4 z-40 flex flex-col gap-2">
+      <div className="fixed right-4 z-40 flex flex-col gap-2" style={{ bottom: "calc(5.75rem + env(safe-area-inset-bottom))" }}>
         <button
           type="button"
           onClick={() => {
             setFormOpen(false);
             setOcrOpen(true);
           }}
-          className="flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-white text-[hsl(var(--primary-strong))] shadow-lg ring-1 ring-[hsl(var(--border))] hover:opacity-90 dark:bg-[hsl(var(--card))] transition-transform active:scale-95"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F5C0AC] text-[#553B34] shadow-lg ring-1 ring-white/70 transition-transform hover:brightness-105 active:scale-95 dark:ring-slate-900/30"
           aria-label="Quét ảnh"
         >
           <Camera size={22} />
@@ -467,7 +467,7 @@ export default function HomePage() {
             setOcrOpen(false);
             openAdd();
           }}
-          className="gradient-primary flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full text-white shadow-lg hover:opacity-90 transition-transform active:scale-95"
+          className="gradient-primary flex h-14 w-14 items-center justify-center rounded-full shadow-lg ring-1 ring-white/70 transition-transform hover:brightness-105 active:scale-95"
           aria-label="Thêm giao dịch"
         >
           <Plus size={24} strokeWidth={2.5} />
